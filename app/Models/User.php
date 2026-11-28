@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
+
+// #[Fillable(['name', 'email', 'password'])]
+// #[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    use Notifiable, HasRoles;
+
+    protected $fillable = ['nama', 'email', 'password', 'role', 'alamat'];
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function deliveries()
+    {
+        return $this->hasMany(Delivery::class, 'staff_id');
+    }
+
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            'superadmin' => route('superadmin.users.index'),
+            'admin'      => route('admin.reports.penjualan'),
+            'staff'      => route('staff.orders.index'),
+            'pelanggan'  => route('katalog.index'),
+            default      => '/',
+        };
+    }
+}
