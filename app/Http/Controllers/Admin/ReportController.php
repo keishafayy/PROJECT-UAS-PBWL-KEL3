@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\{Order, OrderItem};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ReportController extends Controller
 {
-    public function rekapBahanBaku(Request $request)
+    public function rekapBahanBaku(Request $request): Response
     {
         $tanggal = $request->input('tanggal', now()->addDay()->toDateString());
 
@@ -29,16 +31,20 @@ class ReportController extends Controller
             ->orderBy('ingredients.nama')
             ->get();
 
-        return view('admin.reports.bahan-baku', compact('rekap', 'tanggal'));
+        return Inertia::render('Admin/Reports/BahanBaku', [
+            'rekap' => $rekap,
+            'tanggal' => $tanggal,
+        ]);
     }
 
-    public function penjualan(Request $request)
+    public function penjualan(Request $request): Response
     {
         $bulan = $request->input('bulan', now()->format('Y-m'));
         $statusValid = ['dikonfirmasi', 'dimasak', 'siap', 'diantar', 'selesai'];
 
         $penjualanHarian = Order::whereIn('status', $statusValid)
-            ->whereRaw("TO_CHAR(tanggal_kirim, 'YYYY-MM') = ?", [$bulan])
+            ->whereYear('tanggal_kirim', substr($bulan, 0, 4))
+            ->whereMonth('tanggal_kirim', (int) substr($bulan, 5, 2))
             ->select(
                 'tanggal_kirim',
                 DB::raw('COUNT(id) as total_pesanan'),
@@ -63,6 +69,11 @@ class ReportController extends Controller
             ->limit(10)
             ->get();
 
-        return view('admin.reports.penjualan', compact('penjualanHarian', 'totalBulanan', 'menuTerlaris', 'bulan'));
+        return Inertia::render('Admin/Reports/Penjualan', [
+            'penjualanHarian' => $penjualanHarian,
+            'totalBulanan' => $totalBulanan,
+            'menuTerlaris' => $menuTerlaris,
+            'bulan' => $bulan,
+        ]);
     }
 }

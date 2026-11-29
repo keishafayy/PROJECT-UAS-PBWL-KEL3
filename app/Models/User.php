@@ -15,7 +15,7 @@ use Spatie\Permission\Traits\HasRoles;
 // #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasRoles;
 
     protected $fillable = ['nama', 'email', 'password', 'role', 'alamat'];
     protected $hidden = ['password', 'remember_token'];

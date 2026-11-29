@@ -5,18 +5,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Ingredient;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class IngredientController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $ingredients = Ingredient::orderBy('nama')->paginate(15);
-        return view('admin.ingredients.index', compact('ingredients'));
+
+        return Inertia::render('Admin/Ingredients/Index', [
+            'ingredients' => $ingredients,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
-        return view('admin.ingredients.create');
+        return Inertia::render('Admin/Ingredients/Create');
     }
 
     public function store(Request $request)
@@ -32,9 +37,11 @@ class IngredientController extends Controller
             ->with('success', 'Bahan baku berhasil ditambahkan.');
     }
 
-    public function edit(Ingredient $ingredient)
+    public function edit(Ingredient $ingredient): Response
     {
-        return view('admin.ingredients.edit', compact('ingredient'));
+        return Inertia::render('Admin/Ingredients/Edit', [
+            'ingredient' => $ingredient,
+        ]);
     }
 
     public function update(Request $request, Ingredient $ingredient)

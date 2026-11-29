@@ -7,20 +7,22 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserRoleController extends Controller
 {
     private array $allowedRoles = ['pelanggan', 'admin', 'staff', 'superadmin'];
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = User::with('roles')->orderBy('nama');
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('nama', 'ilike', "%{$search}%")
-                  ->orWhere('email', 'ilike', "%{$search}%");
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -30,14 +32,17 @@ class UserRoleController extends Controller
 
         $users = $query->paginate(15)->withQueryString();
 
-        return view('superadmin.users.index', compact('users'));
+        return Inertia::render('SuperAdmin/Users/Index', [
+            'users' => $users,
+            'filters' => $request->only(['search', 'role']),
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
-        $roles = $this->allowedRoles;
-
-        return view('superadmin.users.create', compact('roles'));
+        return Inertia::render('SuperAdmin/Users/Create', [
+            'roles' => $this->allowedRoles,
+        ]);
     }
 
     public function store(Request $request)
@@ -64,11 +69,12 @@ class UserRoleController extends Controller
             ->with('success', "Pengguna {$user->nama} dengan role {$user->role} berhasil ditambahkan.");
     }
 
-    public function edit(User $user)
+    public function edit(User $user): Response
     {
-        $roles = $this->allowedRoles;
-
-        return view('superadmin.users.edit', compact('user', 'roles'));
+        return Inertia::render('SuperAdmin/Users/Edit', [
+            'user' => $user,
+            'roles' => $this->allowedRoles,
+        ]);
     }
 
     public function update(Request $request, User $user)

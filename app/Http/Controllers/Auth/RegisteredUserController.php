@@ -7,9 +7,16 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    public function create(): Response
+    {
+        return Inertia::render('Auth/Register');
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -32,10 +39,5 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         return redirect($user->dashboardRoute());
-    }
-
-    public function create()
-    {
-        return view('auth.register');
     }
 }

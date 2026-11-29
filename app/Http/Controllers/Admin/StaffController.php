@@ -6,21 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class StaffController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $staffs = User::where('role', 'staff')
             ->orderBy('nama')
             ->paginate(15);
 
-        return view('admin.staff.index', compact('staffs'));
+        return Inertia::render('Admin/Staff/Index', [
+            'staffs' => $staffs,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
-        return view('admin.staff.create');
+        return Inertia::render('Admin/Staff/Create');
     }
 
     public function store(Request $request)
@@ -46,11 +50,13 @@ class StaffController extends Controller
             ->with('success', 'Akun staff berhasil dibuat.');
     }
 
-    public function edit(User $staff)
+    public function edit(User $staff): Response
     {
         abort_if($staff->role !== 'staff', 404);
 
-        return view('admin.staff.edit', compact('staff'));
+        return Inertia::render('Admin/Staff/Edit', [
+            'staff' => $staff,
+        ]);
     }
 
     public function update(Request $request, User $staff)

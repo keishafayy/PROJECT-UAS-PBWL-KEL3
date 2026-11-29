@@ -6,16 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class VerificationController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $orders = Order::with(['user', 'items.menu', 'payment'])
             ->latest()
             ->paginate(15);
 
-        return view('admin.orders.index', compact('orders'));
+        return Inertia::render('Admin/Orders/Index', [
+            'orders' => $orders,
+        ]);
     }
 
     public function verify(Request $request, Order $order, OrderService $orderService)
