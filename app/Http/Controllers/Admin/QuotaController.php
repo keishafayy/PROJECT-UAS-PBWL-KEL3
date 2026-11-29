@@ -5,19 +5,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DailyQuota;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class QuotaController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $quotas = DailyQuota::orderBy('tanggal')->paginate(15);
 
-        return view('admin.quotas.index', compact('quotas'));
+        return Inertia::render('Admin/Quotas/Index', [
+            'quotas' => $quotas,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
-        return view('admin.quotas.create');
+        return Inertia::render('Admin/Quotas/Create');
     }
 
     public function store(Request $request)
@@ -37,9 +41,11 @@ class QuotaController extends Controller
             ->with('success', 'Kuota harian berhasil ditambahkan.');
     }
 
-    public function edit(DailyQuota $quota)
+    public function edit(DailyQuota $quota): Response
     {
-        return view('admin.quotas.edit', compact('quota'));
+        return Inertia::render('Admin/Quotas/Edit', [
+            'quota' => $quota,
+        ]);
     }
 
     public function update(Request $request, DailyQuota $quota)

@@ -6,22 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\{Category, Ingredient, Menu};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class MenuController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $menus = Menu::with(['category', 'ingredients'])->orderBy('nama')->paginate(15);
 
-        return view('admin.menus.index', compact('menus'));
+        return Inertia::render('Admin/Menus/Index', [
+            'menus' => $menus,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
         $categories = Category::orderBy('nama')->get();
         $ingredients = Ingredient::orderBy('nama')->get();
 
-        return view('admin.menus.create', compact('categories', 'ingredients'));
+        return Inertia::render('Admin/Menus/Create', [
+            'categories' => $categories,
+            'ingredients' => $ingredients,
+        ]);
     }
 
     public function store(Request $request)
@@ -60,13 +67,17 @@ class MenuController extends Controller
             ->with('success', 'Menu dan resep bahan baku berhasil disimpan.');
     }
 
-    public function edit(Menu $menu)
+    public function edit(Menu $menu): Response
     {
         $menu->load('ingredients');
         $categories = Category::orderBy('nama')->get();
         $ingredients = Ingredient::orderBy('nama')->get();
 
-        return view('admin.menus.edit', compact('menu', 'categories', 'ingredients'));
+        return Inertia::render('Admin/Menus/Edit', [
+            'menu' => $menu,
+            'categories' => $categories,
+            'ingredients' => $ingredients,
+        ]);
     }
 
     public function update(Request $request, Menu $menu)

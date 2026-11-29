@@ -5,19 +5,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $categories = Category::withCount('menus')->orderBy('nama')->paginate(15);
 
-        return view('admin.categories.index', compact('categories'));
+        return Inertia::render('Admin/Categories/Index', [
+            'categories' => $categories,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
-        return view('admin.categories.create');
+        return Inertia::render('Admin/Categories/Create');
     }
 
     public function store(Request $request)
@@ -32,9 +36,11 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil ditambahkan.');
     }
 
-    public function edit(Category $category)
+    public function edit(Category $category): Response
     {
-        return view('admin.categories.edit', compact('category'));
+        return Inertia::render('Admin/Categories/Edit', [
+            'category' => $category,
+        ]);
     }
 
     public function update(Request $request, Category $category)

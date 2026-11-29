@@ -5,20 +5,25 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class KitchenDeliveryController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $tanggal = $request->input('tanggal', now()->toDateString());
 
-        $orders = Order::with(['user', 'items.menu', 'delivery'])
+        $orders = Order::with(['user', 'items.menu', 'delivery.staff'])
             ->whereDate('tanggal_kirim', $tanggal)
             ->whereIn('status', ['dikonfirmasi', 'dimasak', 'siap', 'diantar', 'selesai'])
             ->orderBy('id')
             ->get();
 
-        return view('staff.orders.index', compact('orders', 'tanggal'));
+        return Inertia::render('Staff/Orders/Index', [
+            'orders' => $orders,
+            'tanggal' => $tanggal,
+        ]);
     }
 
     public function updateStatus(Request $request, Order $order)

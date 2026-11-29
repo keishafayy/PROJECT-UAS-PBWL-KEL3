@@ -5,31 +5,40 @@ namespace App\Http\Controllers;
 use App\Models\{Menu, Order};
 use App\Services\OrderService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $orders = Order::with(['items.menu', 'payment', 'delivery'])
             ->where('user_id', auth()->id())
             ->latest()
             ->paginate(10);
 
-        return view('orders.index', compact('orders'));
+        return Inertia::render('Orders/Index', [
+            'orders' => $orders,
+        ]);
     }
 
-    public function create()
+    public function create(): Response
     {
         $menus = Menu::where('stok', '>', 0)->orderBy('nama')->get();
-        return view('orders.create', compact('menus'));
+
+        return Inertia::render('Orders/Create', [
+            'menus' => $menus,
+        ]);
     }
 
-    public function show(Order $order)
+    public function show(Order $order): Response
     {
         $this->authorize('view', $order);
-        $order->load(['items.menu', 'payment', 'delivery']);
+        $order->load(['items.menu', 'payment', 'delivery.staff']);
 
-        return view('orders.show', compact('order'));
+        return Inertia::render('Orders/Show', [
+            'order' => $order,
+        ]);
     }
 
     public function store(Request $request, OrderService $orderService)

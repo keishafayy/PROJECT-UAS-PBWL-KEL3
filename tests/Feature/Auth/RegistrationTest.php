@@ -1,5 +1,7 @@
 <?php
 
+use Spatie\Permission\Models\Role;
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
@@ -7,13 +9,16 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    Role::create(['name' => 'pelanggan']);
+
     $response = $this->post('/register', [
-        'name' => 'Test User',
+        'nama' => 'Test User',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'alamat' => 'Jl. Uji Registrasi No. 1',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('katalog.index', absolute: false));
 });

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\{Category, Menu};
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class KatalogController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $categories = Category::orderBy('nama')->get();
         $menus = Menu::with('category')
@@ -15,6 +17,10 @@ class KatalogController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('katalog.index', compact('categories', 'menus'));
+        return Inertia::render('Katalog/Index', [
+            'categories' => $categories,
+            'menus' => $menus,
+            'selectedCategoryId' => $request->category_id,
+        ]);
     }
 }
