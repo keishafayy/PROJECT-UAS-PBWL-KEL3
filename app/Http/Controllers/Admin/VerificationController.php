@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\VerifyOrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,12 +22,9 @@ class VerificationController extends Controller
         ]);
     }
 
-    public function verify(Request $request, Order $order, OrderService $orderService)
+    public function verify(VerifyOrderRequest $request, Order $order, OrderService $orderService)
     {
-        $validated = $request->validate([
-            'is_valid' => ['required', 'boolean'],
-            'catatan_admin' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         try {
             $orderService->verifyPayment(

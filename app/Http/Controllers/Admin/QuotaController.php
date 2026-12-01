@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreQuotaRequest;
+use App\Http\Requests\Admin\UpdateQuotaRequest;
 use App\Models\DailyQuota;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,12 +25,9 @@ class QuotaController extends Controller
         return Inertia::render('Admin/Quotas/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreQuotaRequest $request)
     {
-        $validated = $request->validate([
-            'tanggal' => ['required', 'date', 'unique:daily_quotas,tanggal'],
-            'kuota' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         DailyQuota::create([
             'tanggal' => $validated['tanggal'],
@@ -48,12 +46,9 @@ class QuotaController extends Controller
         ]);
     }
 
-    public function update(Request $request, DailyQuota $quota)
+    public function update(UpdateQuotaRequest $request, DailyQuota $quota)
     {
-        $validated = $request->validate([
-            'tanggal' => ['required', 'date', 'unique:daily_quotas,tanggal,' . $quota->id],
-            'kuota' => ['required', 'integer', 'min:' . $quota->terpakai],
-        ]);
+        $validated = $request->validated();
 
         $quota->update([
             'tanggal' => $validated['tanggal'],

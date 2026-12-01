@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Order\StoreOrderRequest;
+use App\Http\Requests\Order\UploadPaymentRequest;
 use App\Models\{Menu, Order};
 use App\Services\OrderService;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,15 +42,9 @@ class OrderController extends Controller
         ]);
     }
 
-    public function store(Request $request, OrderService $orderService)
+    public function store(StoreOrderRequest $request, OrderService $orderService)
     {
-        $validated = $request->validate([
-            'tanggal_kirim' => ['required', 'date', 'after:today'],
-            'alamat_pengiriman' => ['required', 'string'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.menu_id' => ['required', 'exists:menus,id'],
-            'items.*.jumlah' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         try {
             $order = $orderService->createOrder(
@@ -66,13 +61,9 @@ class OrderController extends Controller
         }
     }
 
-    public function uploadPayment(Request $request, Order $order)
+    public function uploadPayment(UploadPaymentRequest $request, Order $order)
     {
         $this->authorize('update', $order);
-
-        $request->validate([
-            'bukti_bayar' => ['required', 'image', 'max:2048'],
-        ]);
 
         $path = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
 
@@ -88,7 +79,7 @@ class OrderController extends Controller
 
     public function cancel(Order $order, OrderService $orderService)
     {
-        $this->authorize('view', $order);
+        $this->authorize('cancel', $order);
         $orderService->cancelOrder($order);
 
         return back()->with('success', 'Pesanan berhasil dibatalkan.');

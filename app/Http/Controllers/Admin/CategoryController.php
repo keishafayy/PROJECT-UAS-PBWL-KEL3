@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCategoryRequest;
+use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,13 +27,22 @@ class CategoryController extends Controller
         return Inertia::render('Admin/Categories/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:categories,nama'],
-        ]);
+        $validated = $request->validated();
 
-        Category::create($validated);
+        $fotoPath = null;
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->store('categories', 'public');
+        }
+
+        Category::create([
+            'nama' => $validated['nama'],
+            'slug' => ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['nama']),
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'foto' => $fotoPath,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil ditambahkan.');
@@ -43,13 +55,27 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:categories,nama,' . $category->id],
-        ]);
+        $validated = $request->validated();
+        $oldFoto = $category->foto;
 
-        $category->update($validated);
+        $data = [
+            'nama' => $validated['nama'],
+            'slug' => ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['nama']),
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+        ];
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('categories', 'public');
+        }
+
+        $category->update($data);
+
+        if ($request->hasFile('foto') && $oldFoto && str_starts_with($oldFoto, 'categories/')) {
+            Storage::disk('public')->delete($oldFoto);
+        }
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil diperbarui.');
@@ -63,7 +89,12 @@ class CategoryController extends Controller
             ]);
         }
 
+        $oldFoto = $category->foto;
         $category->delete();
+
+        if ($oldFoto && str_starts_with($oldFoto, 'categories/')) {
+            Storage::disk('public')->delete($oldFoto);
+        }
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil dihapus.');
