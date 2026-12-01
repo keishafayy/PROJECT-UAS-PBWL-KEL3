@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Staff\UpdateOrderStatusRequest;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,11 +27,9 @@ class KitchenDeliveryController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Order $order)
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order)
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:dimasak,siap,diantar,selesai'],
-        ]);
+        $validated = $request->validated();
 
         $order->update(['status' => $validated['status']]);
 

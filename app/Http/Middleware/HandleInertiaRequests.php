@@ -44,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
                     'role' => $request->user()->role,
                     'alamat' => $request->user()->alamat,
+                    'no_hp' => $request->user()->no_hp,
+                    'is_active' => $request->user()->is_active,
                 ] : null,
             ],
             'flash' => [

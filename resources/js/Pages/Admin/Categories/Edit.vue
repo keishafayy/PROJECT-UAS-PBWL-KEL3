@@ -8,15 +8,28 @@ const props = defineProps({
 
 const form = useForm({
   nama: props.category.nama ?? '',
+  slug: props.category.slug ?? '',
+  deskripsi: props.category.deskripsi ?? '',
+  foto: null,
+  is_active: props.category.is_active ?? true,
 })
 
+function onFileChange(event) {
+  form.foto = event.target.files[0] ?? null
+}
+
 function submit() {
-  form.put(`/admin/categories/${props.category.id}`)
+  form.transform((data) => ({
+    ...data,
+    _method: 'put',
+  })).post(`/admin/categories/${props.category.id}`, {
+    forceFormData: true,
+  })
 }
 </script>
 
 <template>
-  <AppLayout :title="`Edit Kategori: ${category.nama}`">
+  <AppLayout :title="`Edit Kategori: ${category.nama}`" page-title="Edit Kategori" page-subtitle="Perbarui informasi kategori menu">
     <div class="max-w-lg mx-auto space-y-6">
       <div class="flex items-center gap-4">
         <Link href="/admin/categories" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition">
@@ -28,7 +41,7 @@ function submit() {
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
+      <form @submit.prevent="submit" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Kategori <span class="text-red-500">*</span></label>
           <input
@@ -36,14 +49,57 @@ function submit() {
             type="text"
             class="w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
             :class="form.errors.nama ? 'border-red-400 bg-red-50' : 'border-slate-200'"
-            @keyup.enter="submit"
           />
           <p v-if="form.errors.nama" class="mt-1 text-xs text-red-500">{{ form.errors.nama }}</p>
         </div>
 
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Slug</label>
+          <input
+            v-model="form.slug"
+            type="text"
+            class="w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            :class="form.errors.slug ? 'border-red-400 bg-red-50' : 'border-slate-200'"
+          />
+          <p v-if="form.errors.slug" class="mt-1 text-xs text-red-500">{{ form.errors.slug }}</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi</label>
+          <textarea
+            v-model="form.deskripsi"
+            rows="3"
+            class="w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+            :class="form.errors.deskripsi ? 'border-red-400 bg-red-50' : 'border-slate-200'"
+          ></textarea>
+          <p v-if="form.errors.deskripsi" class="mt-1 text-xs text-red-500">{{ form.errors.deskripsi }}</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Foto Kategori</label>
+          <div v-if="category.foto" class="mb-2 flex items-center gap-3">
+            <img :src="`/storage/${category.foto}`" :alt="category.nama" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
+            <span class="text-xs text-slate-400">Foto saat ini</span>
+          </div>
+          <input
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            class="w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700"
+            :class="form.errors.foto ? 'border-red-400 bg-red-50' : 'border-slate-200'"
+            @change="onFileChange"
+          />
+          <p v-if="form.errors.foto" class="mt-1 text-xs text-red-500">{{ form.errors.foto }}</p>
+          <p class="mt-1 text-xs text-slate-400">Format JPG/PNG, maksimal 2 MB. Kosongkan jika tidak ingin mengganti.</p>
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-4 w-4">
+          <span class="text-sm font-medium text-slate-700">Kategori aktif ditampilkan di katalog</span>
+        </label>
+
         <div class="flex gap-3 pt-2">
           <button
-            @click="submit"
+            type="submit"
             :disabled="form.processing"
             class="flex-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl transition"
           >
@@ -53,7 +109,7 @@ function submit() {
             Batal
           </Link>
         </div>
-      </div>
+      </form>
     </div>
   </AppLayout>
 </template>

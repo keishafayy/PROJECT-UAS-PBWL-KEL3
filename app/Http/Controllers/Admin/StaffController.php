@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreStaffRequest;
+use App\Http\Requests\Admin\UpdateStaffRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Permission\Models\Role;
 
 class StaffController extends Controller
 {
@@ -27,14 +28,9 @@ class StaffController extends Controller
         return Inertia::render('Admin/Staff/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreStaffRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'alamat' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $staff = User::create([
             'nama' => $validated['nama'],
@@ -42,8 +38,11 @@ class StaffController extends Controller
             'password' => $validated['password'],
             'role' => 'staff',
             'alamat' => $validated['alamat'] ?? null,
+            'no_hp' => $validated['no_hp'] ?? null,
+            'is_active' => true,
         ]);
 
+        Role::firstOrCreate(['name' => 'staff']);
         $staff->assignRole('staff');
 
         return redirect()->route('admin.staff.index')
@@ -59,21 +58,17 @@ class StaffController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $staff)
+    public function update(UpdateStaffRequest $request, User $staff)
     {
         abort_if($staff->role !== 'staff', 404);
 
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $staff->id],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
-            'alamat' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $data = [
             'nama' => $validated['nama'],
             'email' => $validated['email'],
             'alamat' => $validated['alamat'] ?? null,
+            'no_hp' => $validated['no_hp'] ?? null,
         ];
 
         if (!empty($validated['password'])) {
@@ -81,6 +76,7 @@ class StaffController extends Controller
         }
 
         $staff->update($data);
+        Role::firstOrCreate(['name' => 'staff']);
         $staff->syncRoles(['staff']);
 
         return redirect()->route('admin.staff.index')

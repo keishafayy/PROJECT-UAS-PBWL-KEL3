@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreMenuRequest;
+use App\Http\Requests\Admin\UpdateMenuRequest;
 use App\Models\{Category, Ingredient, Menu};
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,19 +33,9 @@ class MenuController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreMenuRequest $request)
     {
-        $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'nama' => ['required', 'string', 'max:255'],
-            'harga' => ['required', 'numeric', 'min:0'],
-            'stok' => ['required', 'integer', 'min:0'],
-            'deskripsi' => ['nullable', 'string'],
-            'foto' => ['nullable', 'image', 'max:2048'],
-            'ingredients' => ['nullable', 'array'],
-            'ingredients.*.ingredient_id' => ['required', 'exists:ingredients,id'],
-            'ingredients.*.takaran' => ['required', 'numeric', 'min:0.01'],
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated) {
             $fotoPath = null;
@@ -56,6 +48,8 @@ class MenuController extends Controller
                 'nama' => $validated['nama'],
                 'harga' => $validated['harga'],
                 'stok' => $validated['stok'],
+                'min_porsi' => $validated['min_porsi'],
+                'is_active' => $request->boolean('is_active', true),
                 'deskripsi' => $validated['deskripsi'] ?? null,
                 'foto' => $fotoPath,
             ]);
@@ -80,36 +74,34 @@ class MenuController extends Controller
         ]);
     }
 
-    public function update(Request $request, Menu $menu)
+    public function update(UpdateMenuRequest $request, Menu $menu)
     {
-        $validated = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'nama' => ['required', 'string', 'max:255'],
-            'harga' => ['required', 'numeric', 'min:0'],
-            'stok' => ['required', 'integer', 'min:0'],
-            'deskripsi' => ['nullable', 'string'],
-            'foto' => ['nullable', 'image', 'max:2048'],
-            'ingredients' => ['nullable', 'array'],
-            'ingredients.*.ingredient_id' => ['required', 'exists:ingredients,id'],
-            'ingredients.*.takaran' => ['required', 'numeric', 'min:0.01'],
-        ]);
+        $validated = $request->validated();
+        $oldFoto = $menu->foto;
+        $hasNewFoto = $request->hasFile('foto');
 
-        DB::transaction(function () use ($request, $validated, $menu) {
+        DB::transaction(function () use ($request, $validated, $menu, $hasNewFoto) {
             $data = [
                 'category_id' => $validated['category_id'],
                 'nama' => $validated['nama'],
                 'harga' => $validated['harga'],
                 'stok' => $validated['stok'],
+                'min_porsi' => $validated['min_porsi'],
+                'is_active' => $request->boolean('is_active', true),
                 'deskripsi' => $validated['deskripsi'] ?? null,
             ];
 
-            if ($request->hasFile('foto')) {
+            if ($hasNewFoto) {
                 $data['foto'] = $request->file('foto')->store('menus', 'public');
             }
 
             $menu->update($data);
             $this->syncIngredients($menu, $validated['ingredients'] ?? []);
         });
+
+        if ($hasNewFoto && $oldFoto && str_starts_with($oldFoto, 'menus/')) {
+            Storage::disk('public')->delete($oldFoto);
+        }
 
         return redirect()->route('admin.menus.index')
             ->with('success', 'Menu dan resep bahan baku berhasil diperbarui.');
@@ -123,8 +115,13 @@ class MenuController extends Controller
             ]);
         }
 
+        $oldFoto = $menu->foto;
         $menu->ingredients()->detach();
         $menu->delete();
+
+        if ($oldFoto && str_starts_with($oldFoto, 'menus/')) {
+            Storage::disk('public')->delete($oldFoto);
+        }
 
         return redirect()->route('admin.menus.index')
             ->with('success', 'Menu berhasil dihapus.');
