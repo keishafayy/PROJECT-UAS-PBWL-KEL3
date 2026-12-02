@@ -105,3 +105,45 @@ test('alur pembayaran simulasi: upload bukti, tolak wajib alasan, upload ulang, 
     expect($menu->fresh()->stok)->toBe(50);
     expect($quota->fresh()->terpakai)->toBe(0);
 });
+
+test('upload bukti bayar selain gambar atau melebihi 2 MB ditolak', function () {
+    Storage::fake('public');
+
+    $pelanggan = User::factory()->create(['role' => 'pelanggan']);
+    $category = Category::create(['nama' => 'Nasi Box', 'is_active' => true]);
+    $menu = Menu::create([
+        'category_id' => $category->id,
+        'nama' => 'Nasi Box Ayam',
+        'harga' => 25000,
+        'stok' => 50,
+        'min_porsi' => 1,
+        'is_active' => true,
+    ]);
+
+    $date = now()->addDays(2)->toDateString();
+    DailyQuota::create(['tanggal' => $date, 'kuota' => 10, 'terpakai' => 0]);
+
+    $order = app(OrderService::class)->createOrder(
+        $pelanggan->id,
+        $date,
+        [['menu_id' => $menu->id, 'jumlah' => 2]],
+        'Jl. Merdeka 10'
+    );
+
+    // Bukan gambar (PDF) ditolak
+    $this->actingAs($pelanggan)->post("/orders/{$order->id}/payment", [
+        'bukti_bayar' => UploadedFile::fake()->create('faktur.pdf', 100, 'application/pdf'),
+    ])->assertSessionHasErrors('bukti_bayar');
+
+    // File teks ditolak
+    $this->actingAs($pelanggan)->post("/orders/{$order->id}/payment", [
+        'bukti_bayar' => UploadedFile::fake()->create('script.txt', 10, 'text/plain'),
+    ])->assertSessionHasErrors('bukti_bayar');
+
+    // Gambar melebihi 2 MB (2048 KB) ditolak
+    $this->actingAs($pelanggan)->post("/orders/{$order->id}/payment", [
+        'bukti_bayar' => UploadedFile::fake()->image('besar.jpg')->size(3000),
+    ])->assertSessionHasErrors('bukti_bayar');
+
+    expect($order->fresh()->status)->toBe('menunggu_pembayaran');
+});
