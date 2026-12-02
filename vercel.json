@@ -6,17 +6,21 @@
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.3",
-      "includeFiles": "{app,bootstrap,config,database,resources,routes,storage,vendor}/**"
+      "includeFiles": "{app,bootstrap,config,database,public,resources,routes,storage,vendor}/**"
     }
   },
-  "rewrites": [
+  "routes": [
     {
-      "source": "/build/(.*)",
-      "destination": "/build/$1"
+      "src": "/build/(.*)",
+      "dest": "/build/$1"
     },
     {
-      "source": "/(.*)",
-      "destination": "/api/index.php"
+      "src": "/(favicon\\.ico|robots\\.txt)",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
     }
   ]
 }
