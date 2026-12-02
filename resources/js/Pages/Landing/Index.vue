@@ -92,7 +92,7 @@ const formatRupiah = (num) => {
                         class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-300 shadow-sm hover:shadow-md transition flex flex-col gap-2"
                     >
                         <div class="h-24 rounded-xl overflow-hidden bg-slate-100">
-                            <img v-if="cat.foto" :src="`/storage/${cat.foto}`" :alt="cat.nama" class="w-full h-full object-cover" />
+                            <img v-if="cat.foto_url || cat.foto" :src="cat.foto_url || `/storage/${cat.foto}`" :alt="cat.nama" class="w-full h-full object-cover" />
                         </div>
                         <p class="text-sm font-bold text-slate-900">{{ cat.nama }}</p>
                         <span class="text-[11px] text-slate-500">{{ cat.menus_count ?? 0 }} menu tersedia</span>
@@ -117,7 +117,7 @@ const formatRupiah = (num) => {
                         class="group bg-white rounded-2xl border border-slate-200 hover:border-amber-300 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col"
                     >
                         <div class="relative h-40 bg-slate-100 overflow-hidden">
-                            <img v-if="menu.foto" :src="`/storage/${menu.foto}`" :alt="menu.nama" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                            <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || `/storage/${menu.foto}`" :alt="menu.nama" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                             <span class="absolute top-3 left-3 bg-white/90 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-full">
                                 {{ menu.category?.nama }}
                             </span>

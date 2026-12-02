@@ -84,7 +84,7 @@
                             <td class="py-4 px-4 text-center">
                                 @if($order->payment && $order->payment->bukti_bayar)
                                     <button type="button" 
-                                            @click="viewProof({{ $order->id }}, '{{ asset('storage/' . $order->payment->bukti_bayar) }}')"
+                                            @click="viewProof({{ $order->id }}, '{{ $order->payment->bukti_bayar_url }}')"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-[11px] font-semibold transition border border-slate-200">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

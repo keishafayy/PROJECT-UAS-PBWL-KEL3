@@ -130,8 +130,8 @@
 
                 <div>
                     <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
-                    <a href="{{ asset('storage/' . $order->payment->bukti_bayar) }}" target="_blank" class="inline-block group relative rounded-lg overflow-hidden border border-slate-300">
-                        <img src="{{ asset('storage/' . $order->payment->bukti_bayar) }}" alt="Bukti Transfer" class="h-32 w-auto object-cover group-hover:opacity-90 transition">
+                    <a href="{{ $order->payment->bukti_bayar_url }}" target="_blank" class="inline-block group relative rounded-lg overflow-hidden border border-slate-300">
+                        <img src="{{ $order->payment->bukti_bayar_url }}" alt="Bukti Transfer" class="h-32 w-auto object-cover group-hover:opacity-90 transition">
                         <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-[11px] opacity-0 group-hover:opacity-100 transition font-semibold">
                             Klik untuk memperbesar
                         </span>

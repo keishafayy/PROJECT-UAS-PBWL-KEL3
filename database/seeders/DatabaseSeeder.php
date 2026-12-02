@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\{BusinessSetting, Category, DailyQuota, Ingredient, Menu, User};
+use App\Support\MediaStorage;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\{Permission, Role};
 use Spatie\Permission\PermissionRegistrar;
@@ -110,6 +111,12 @@ class DatabaseSeeder extends Seeder
 
         $categories = [];
         foreach ($categoriesData as $slug => $catData) {
+            $svg = $this->buildPlaceholderSvg($catData['nama']);
+            MediaStorage::disk()->put($catData['foto'], $svg, [
+                'visibility' => 'public',
+                'ContentType' => 'image/svg+xml',
+            ]);
+
             $categories[$slug] = Category::create([
                 'nama' => $catData['nama'],
                 'slug' => $slug,
@@ -206,5 +213,26 @@ class DatabaseSeeder extends Seeder
             'rekening_bank_1' => 'Bank BCA 8830-1928-3011 a.n. Katering Rasa Nusantara',
             'rekening_bank_2' => 'Bank Mandiri 1370-0019-8273 a.n. Katering Rasa Nusantara',
         ]);
+    }
+
+    private function buildPlaceholderSvg(string $label): string
+    {
+        $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+
+        return <<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="205" r="85" fill="#ffffff" fill-opacity="0.35"/>
+  <rect x="335" y="160" width="130" height="90" rx="16" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="400" y="345" font-family="sans-serif" font-size="34" font-weight="bold" fill="#78350f" text-anchor="middle">{$safeLabel}</text>
+  <text x="400" y="385" font-family="sans-serif" font-size="18" fill="#92400e" text-anchor="middle">Katering Rasa Nusantara</text>
+</svg>
+SVG;
     }
 }
