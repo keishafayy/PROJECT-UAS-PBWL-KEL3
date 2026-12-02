@@ -91,4 +91,14 @@ test('admin dan superadmin dapat mengakses laporan penjualan dan rekap bahan bak
 
     $this->actingAs($pelanggan)->get('/admin/reports/penjualan')->assertStatus(403);
     $this->actingAs($staff)->get('/admin/reports/penjualan')->assertStatus(403);
+    $this->actingAs($staff)->get('/admin/reports/bahan-baku')->assertStatus(403);
+    $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+});
+
+test('seeder mengisi resep bahan baku untuk semua menu dan kuota 60 hari', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+    expect(Menu::count())->toBe(24);
+    expect(Menu::doesntHave('ingredients')->count())->toBe(0);
+    expect(DailyQuota::count())->toBe(60);
 });
