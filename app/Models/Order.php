@@ -6,12 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $fillable = ['user_id', 'tanggal_kirim', 'status', 'total', 'alamat_pengiriman'];
+    protected $fillable = [
+        'kode_invoice',
+        'user_id',
+        'tanggal_kirim',
+        'status',
+        'total',
+        'alamat_pengiriman',
+        'catatan',
+    ];
 
     protected function casts(): array
     {
         return [
             'tanggal_kirim' => 'date',
+            'total' => 'decimal:2',
         ];
     }
 

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\ActivityLogger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -17,14 +19,9 @@ class RegisteredUserController extends Controller
         return Inertia::render('Auth/Register');
     }
 
-    public function store(Request $request)
+    public function store(RegisterRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'alamat' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $user = User::create([
             'nama' => $validated['nama'],
@@ -32,11 +29,22 @@ class RegisteredUserController extends Controller
             'password' => $validated['password'],
             'role' => 'pelanggan',
             'alamat' => $validated['alamat'],
+            'no_hp' => $validated['no_hp'] ?? null,
+            'is_active' => true,
         ]);
 
+        Role::firstOrCreate(['name' => 'pelanggan']);
         $user->assignRole('pelanggan');
 
+        ActivityLogger::log(
+            $user,
+            'register',
+            "Pelanggan baru {$user->nama} mendaftar akun.",
+            $user
+        );
+
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect($user->dashboardRoute());
     }

@@ -31,6 +31,8 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'role' => 'pelanggan',
             'alamat' => fake()->address(),
+            'no_hp' => fake()->phoneNumber(),
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
     }

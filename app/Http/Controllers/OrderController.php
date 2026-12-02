@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Menu, Order};
-use App\Services\OrderService;
+use App\Http\Requests\Order\StoreOrderRequest;
+use App\Http\Requests\Order\UploadPaymentRequest;
+use App\Models\{BusinessSetting, Menu, Order};
+use App\Services\{ActivityLogger, OrderService};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,74 +25,104 @@ class OrderController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        $menus = Menu::where('stok', '>', 0)->orderBy('nama')->get();
+        $menus = Menu::with('category')
+            ->where('is_active', true)
+            ->where('stok', '>', 0)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->orderBy('nama')
+            ->get();
 
         return Inertia::render('Orders/Create', [
             'menus' => $menus,
+            'preselectedMenuId' => $request->integer('menu_id') ?: null,
+            'initialBulan' => now()->addDay()->format('Y-m'),
         ]);
     }
 
     public function show(Order $order): Response
     {
         $this->authorize('view', $order);
-        $order->load(['items.menu', 'payment', 'delivery.staff']);
+        $order->load(['items.menu', 'payment.verifier', 'delivery.staff']);
 
         return Inertia::render('Orders/Show', [
             'order' => $order,
+            'businessSetting' => BusinessSetting::current(),
         ]);
     }
 
-    public function store(Request $request, OrderService $orderService)
+    public function store(StoreOrderRequest $request, OrderService $orderService)
     {
-        $validated = $request->validate([
-            'tanggal_kirim' => ['required', 'date', 'after:today'],
-            'alamat_pengiriman' => ['required', 'string'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.menu_id' => ['required', 'exists:menus,id'],
-            'items.*.jumlah' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         try {
             $order = $orderService->createOrder(
                 auth()->id(),
                 $validated['tanggal_kirim'],
                 $validated['items'],
-                $validated['alamat_pengiriman']
+                $validated['alamat_pengiriman'],
+                $validated['catatan'] ?? null
+            );
+
+            ActivityLogger::log(
+                $request->user(),
+                'order_created',
+                "Pelanggan membuat pesanan {$order->kode_invoice}.",
+                $order
             );
 
             return redirect()->route('orders.show', $order)
-                ->with('success', 'Pesanan dibuat, silakan unggah bukti bayar.');
+                ->with('success', "Pesanan {$order->kode_invoice} dibuat, silakan unggah bukti bayar.");
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()])->withInput();
         }
     }
 
-    public function uploadPayment(Request $request, Order $order)
+    public function uploadPayment(UploadPaymentRequest $request, Order $order)
     {
         $this->authorize('update', $order);
 
-        $request->validate([
-            'bukti_bayar' => ['required', 'image', 'max:2048'],
-        ]);
-
+        $oldPath = $order->payment?->bukti_bayar;
         $path = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
 
         $order->payment()->updateOrCreate(
             ['order_id' => $order->id],
-            ['bukti_bayar' => $path, 'status' => 'menunggu']
+            [
+                'bukti_bayar' => $path,
+                'metode' => 'Transfer (simulasi)',
+                'status' => 'menunggu_verifikasi',
+                'catatan_penolakan' => null,
+            ]
         );
+
+        if ($oldPath && str_starts_with($oldPath, 'bukti-bayar/')) {
+            Storage::disk('public')->delete($oldPath);
+        }
 
         $order->update(['status' => 'menunggu_verifikasi']);
 
-        return back()->with('success', 'Bukti pembayaran berhasil diunggah.');
+        ActivityLogger::log(
+            $request->user(),
+            'payment_uploaded',
+            "Pelanggan mengunggah bukti pembayaran untuk {$order->kode_invoice}.",
+            $order
+        );
+
+        return back()->with('success', 'Bukti pembayaran berhasil diunggah dan menunggu verifikasi admin.');
     }
 
-    public function cancel(Order $order, OrderService $orderService)
+    public function cancel(Request $request, Order $order, OrderService $orderService)
     {
-        $this->authorize('view', $order);
+        $this->authorize('cancel', $order);
         $orderService->cancelOrder($order);
+
+        ActivityLogger::log(
+            $request->user(),
+            'order_cancelled',
+            "Pelanggan membatalkan pesanan {$order->kode_invoice}.",
+            $order
+        );
 
         return back()->with('success', 'Pesanan berhasil dibatalkan.');
     }

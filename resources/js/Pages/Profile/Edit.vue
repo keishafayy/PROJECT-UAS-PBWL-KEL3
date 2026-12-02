@@ -12,6 +12,8 @@ const props = defineProps({
 const formProfile = useForm({
     nama: props.user?.nama || '',
     email: props.user?.email || '',
+    no_hp: props.user?.no_hp || '',
+    alamat: props.user?.alamat || '',
 });
 
 const formPassword = useForm({
@@ -76,6 +78,25 @@ const deleteUser = () => {
                                    required 
                                    class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
                             <p v-if="formProfile.errors.email" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.email }}</p>
+                        </div>
+
+                        <div>
+                            <label for="no_hp" class="block text-xs font-semibold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+                            <input id="no_hp"
+                                   v-model="formProfile.no_hp"
+                                   type="text"
+                                   placeholder="0812..."
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                            <p v-if="formProfile.errors.no_hp" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.no_hp }}</p>
+                        </div>
+
+                        <div>
+                            <label for="alamat" class="block text-xs font-semibold text-slate-700 mb-1">Alamat</label>
+                            <textarea id="alamat"
+                                      v-model="formProfile.alamat"
+                                      rows="2"
+                                      class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition p-2.5"></textarea>
+                            <p v-if="formProfile.errors.alamat" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.alamat }}</p>
                         </div>
 
                         <div class="pt-2 flex items-center gap-3">

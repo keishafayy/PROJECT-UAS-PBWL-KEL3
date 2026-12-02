@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SuperAdmin\StoreUserRequest;
+use App\Http\Requests\SuperAdmin\UpdateUserRequest;
+use App\Http\Requests\SuperAdmin\UpdateUserRoleRequest;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Permission\Models\Role;
 
 class UserRoleController extends Controller
 {
@@ -19,7 +22,7 @@ class UserRoleController extends Controller
         $query = User::with('roles')->orderBy('nama');
 
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
@@ -45,15 +48,9 @@ class UserRoleController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', Rule::in($this->allowedRoles)],
-            'alamat' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $user = User::create([
             'nama' => $validated['nama'],
@@ -61,9 +58,20 @@ class UserRoleController extends Controller
             'password' => $validated['password'],
             'role' => $validated['role'],
             'alamat' => $validated['alamat'] ?? null,
+            'no_hp' => $validated['no_hp'] ?? null,
+            'is_active' => true,
         ]);
 
+        Role::firstOrCreate(['name' => $validated['role']]);
         $user->syncRoles([$validated['role']]);
+
+        ActivityLogger::log(
+            $request->user(),
+            'user_created',
+            "Superadmin membuat akun {$user->nama} dengan role {$user->role}.",
+            $user,
+            ['role' => $user->role]
+        );
 
         return redirect()->route('superadmin.users.index')
             ->with('success', "Pengguna {$user->nama} dengan role {$user->role} berhasil ditambahkan.");
@@ -77,25 +85,22 @@ class UserRoleController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $user)
+    public function update(UpdateUserRequest $request, User $user)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
-            'role' => ['required', Rule::in($this->allowedRoles)],
-            'alamat' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         if ($error = $this->validateSuperadminDemotion($user, $validated['role'])) {
             return back()->withErrors(['role' => $error])->withInput();
         }
+
+        $oldRole = $user->role;
 
         $data = [
             'nama' => $validated['nama'],
             'email' => $validated['email'],
             'role' => $validated['role'],
             'alamat' => $validated['alamat'] ?? null,
+            'no_hp' => $validated['no_hp'] ?? null,
         ];
 
         if (!empty($validated['password'])) {
@@ -103,29 +108,70 @@ class UserRoleController extends Controller
         }
 
         $user->update($data);
+        Role::firstOrCreate(['name' => $validated['role']]);
         $user->syncRoles([$validated['role']]);
+
+        ActivityLogger::log(
+            $request->user(),
+            'user_updated',
+            "Superadmin memperbarui akun {$user->nama} (role: {$oldRole} -> {$user->role}).",
+            $user,
+            ['old_role' => $oldRole, 'new_role' => $user->role]
+        );
 
         return redirect()->route('superadmin.users.index')
             ->with('success', "Data dan role {$user->nama} berhasil diperbarui.");
     }
 
-    public function updateRole(Request $request, User $user)
+    public function updateRole(UpdateUserRoleRequest $request, User $user)
     {
-        $validated = $request->validate([
-            'role' => ['required', Rule::in($this->allowedRoles)],
-        ]);
+        $validated = $request->validated();
 
         if ($error = $this->validateSuperadminDemotion($user, $validated['role'])) {
             return back()->withErrors(['role' => $error]);
         }
 
+        $oldRole = $user->role;
         $user->update(['role' => $validated['role']]);
+        Role::firstOrCreate(['name' => $validated['role']]);
         $user->syncRoles([$validated['role']]);
+
+        ActivityLogger::log(
+            $request->user(),
+            'user_role_changed',
+            "Role {$user->nama} diubah dari {$oldRole} menjadi {$validated['role']}.",
+            $user,
+            ['old_role' => $oldRole, 'new_role' => $validated['role']]
+        );
 
         return back()->with('success', "Role {$user->nama} berhasil diubah menjadi {$validated['role']}.");
     }
 
-    public function destroy(User $user)
+    public function toggleActive(Request $request, User $user)
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['error' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.']);
+        }
+
+        if ($user->role === 'superadmin' && $user->is_active && User::where('role', 'superadmin')->where('is_active', true)->count() <= 1) {
+            return back()->withErrors(['error' => 'Tidak dapat menonaktifkan akun superadmin aktif terakhir.']);
+        }
+
+        $newStatus = ! $user->is_active;
+        $user->update(['is_active' => $newStatus]);
+
+        ActivityLogger::log(
+            $request->user(),
+            $newStatus ? 'user_activated' : 'user_deactivated',
+            "Akun {$user->nama} " . ($newStatus ? 'diaktifkan kembali.' : 'dinonaktifkan.'),
+            $user,
+            ['is_active' => $newStatus]
+        );
+
+        return back()->with('success', "Akun {$user->nama} berhasil " . ($newStatus ? 'diaktifkan.' : 'dinonaktifkan.'));
+    }
+
+    public function destroy(Request $request, User $user)
     {
         if ($user->id === auth()->id()) {
             return back()->withErrors(['error' => 'Anda tidak bisa menghapus akun Anda sendiri saat sedang login.']);
@@ -135,8 +181,18 @@ class UserRoleController extends Controller
             return back()->withErrors(['error' => 'Tidak bisa menghapus akun superadmin terakhir.']);
         }
 
+        $nama = $user->nama;
+        $email = $user->email;
         $user->syncRoles([]);
         $user->delete();
+
+        ActivityLogger::log(
+            $request->user(),
+            'user_deleted',
+            "Akun {$nama} ({$email}) dihapus oleh superadmin.",
+            null,
+            ['deleted_email' => $email]
+        );
 
         return redirect()->route('superadmin.users.index')
             ->with('success', 'Akun pengguna berhasil dihapus.');
