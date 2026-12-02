@@ -188,8 +188,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Kuota harian 14 hari ke depan
-        for ($i = 1; $i <= 14; $i++) {
+        // Kuota harian 60 hari ke depan
+        for ($i = 1; $i <= 60; $i++) {
             DailyQuota::create([
                 'tanggal' => now()->addDays($i)->toDateString(),
                 'kuota' => 30,
