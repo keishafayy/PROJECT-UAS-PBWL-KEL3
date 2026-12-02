@@ -52,13 +52,18 @@ class ReportController extends Controller
             ->whereYear('tanggal_kirim', $tahun)
             ->whereMonth('tanggal_kirim', $bulanNum)
             ->select(
-                DB::raw('DATE(tanggal_kirim) as tanggal_kirim'),
+                DB::raw('DATE(tanggal_kirim) as tgl'),
                 DB::raw('COUNT(id) as total_pesanan'),
                 DB::raw('SUM(total) as total_omzet')
             )
             ->groupBy(DB::raw('DATE(tanggal_kirim)'))
-            ->orderBy('tanggal_kirim')
-            ->get();
+            ->orderBy('tgl')
+            ->get()
+            ->map(fn ($row) => [
+                'tanggal_kirim' => $row->tgl,
+                'total_pesanan' => $row->total_pesanan,
+                'total_omzet' => $row->total_omzet,
+            ]);
 
         $totalBulanan = $penjualanHarian->sum('total_omzet');
 
