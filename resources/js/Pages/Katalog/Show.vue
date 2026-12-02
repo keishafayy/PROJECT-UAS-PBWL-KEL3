@@ -26,7 +26,7 @@ const formatRupiah = (num) => {
 
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
                 <div class="bg-slate-100 min-h-[280px]">
-                    <img v-if="menu.foto" :src="`/storage/${menu.foto}`" :alt="menu.nama" class="w-full h-full object-cover" />
+                    <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || `/storage/${menu.foto}`" :alt="menu.nama" class="w-full h-full object-cover" />
                     <div v-else class="w-full h-full flex items-center justify-center bg-amber-50 text-amber-600 text-sm font-bold">
                         Rasa Nusantara
                     </div>
@@ -92,7 +92,7 @@ const formatRupiah = (num) => {
                         class="bg-white rounded-2xl border border-slate-200 hover:border-amber-300 shadow-sm p-4 transition"
                     >
                         <div class="h-32 rounded-xl overflow-hidden bg-slate-100 mb-3">
-                            <img v-if="rel.foto" :src="`/storage/${rel.foto}`" :alt="rel.nama" class="w-full h-full object-cover" />
+                            <img v-if="rel.foto_url || rel.foto" :src="rel.foto_url || `/storage/${rel.foto}`" :alt="rel.nama" class="w-full h-full object-cover" />
                         </div>
                         <p class="text-sm font-bold text-slate-900 truncate">{{ rel.nama }}</p>
                         <p class="text-xs font-bold text-amber-600 mt-1">{{ formatRupiah(rel.harga) }}</p>

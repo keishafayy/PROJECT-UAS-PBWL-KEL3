@@ -77,8 +77,8 @@ function submit() {
 
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Foto Kategori</label>
-          <div v-if="category.foto" class="mb-2 flex items-center gap-3">
-            <img :src="`/storage/${category.foto}`" :alt="category.nama" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
+          <div v-if="category.foto_url || category.foto" class="mb-2 flex items-center gap-3">
+            <img :src="category.foto_url || `/storage/${category.foto}`" :alt="category.nama" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
             <span class="text-xs text-slate-400">Foto saat ini</span>
           </div>
           <input

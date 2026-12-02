@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategoryRequest;
 use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Support\Facades\Storage;
+use App\Support\MediaStorage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,7 +33,7 @@ class CategoryController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('categories', 'public');
+            $fotoPath = MediaStorage::store($request->file('foto'), 'categories');
         }
 
         Category::create([
@@ -68,13 +68,13 @@ class CategoryController extends Controller
         ];
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('categories', 'public');
+            $data['foto'] = MediaStorage::store($request->file('foto'), 'categories');
         }
 
         $category->update($data);
 
-        if ($request->hasFile('foto') && $oldFoto && str_starts_with($oldFoto, 'categories/')) {
-            Storage::disk('public')->delete($oldFoto);
+        if ($request->hasFile('foto')) {
+            MediaStorage::deleteIfManaged($oldFoto, ['categories/']);
         }
 
         return redirect()->route('admin.categories.index')
@@ -92,9 +92,7 @@ class CategoryController extends Controller
         $oldFoto = $category->foto;
         $category->delete();
 
-        if ($oldFoto && str_starts_with($oldFoto, 'categories/')) {
-            Storage::disk('public')->delete($oldFoto);
-        }
+        MediaStorage::deleteIfManaged($oldFoto, ['categories/']);
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil dihapus.');

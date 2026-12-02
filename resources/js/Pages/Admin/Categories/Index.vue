@@ -80,8 +80,8 @@ function destroyCat() {
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
                     <img
-                      v-if="cat.foto"
-                      :src="`/storage/${cat.foto}`"
+                      v-if="cat.foto_url || cat.foto"
+                      :src="cat.foto_url || `/storage/${cat.foto}`"
                       :alt="cat.nama"
                       class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
                     />

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMenuRequest;
 use App\Http\Requests\Admin\UpdateMenuRequest;
 use App\Models\{Category, Ingredient, Menu};
+use App\Support\MediaStorage;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,7 +40,7 @@ class MenuController extends Controller
         DB::transaction(function () use ($request, $validated) {
             $fotoPath = null;
             if ($request->hasFile('foto')) {
-                $fotoPath = $request->file('foto')->store('menus', 'public');
+                $fotoPath = MediaStorage::store($request->file('foto'), 'menus');
             }
 
             $menu = Menu::create([
@@ -92,15 +92,15 @@ class MenuController extends Controller
             ];
 
             if ($hasNewFoto) {
-                $data['foto'] = $request->file('foto')->store('menus', 'public');
+                $data['foto'] = MediaStorage::store($request->file('foto'), 'menus');
             }
 
             $menu->update($data);
             $this->syncIngredients($menu, $validated['ingredients'] ?? []);
         });
 
-        if ($hasNewFoto && $oldFoto && str_starts_with($oldFoto, 'menus/')) {
-            Storage::disk('public')->delete($oldFoto);
+        if ($hasNewFoto) {
+            MediaStorage::deleteIfManaged($oldFoto, ['menus/']);
         }
 
         return redirect()->route('admin.menus.index')
@@ -119,9 +119,7 @@ class MenuController extends Controller
         $menu->ingredients()->detach();
         $menu->delete();
 
-        if ($oldFoto && str_starts_with($oldFoto, 'menus/')) {
-            Storage::disk('public')->delete($oldFoto);
-        }
+        MediaStorage::deleteIfManaged($oldFoto, ['menus/']);
 
         return redirect()->route('admin.menus.index')
             ->with('success', 'Menu berhasil dihapus.');

@@ -157,10 +157,10 @@ const getStepNumber = (st) => {
                         <strong>Catatan Admin:</strong> {{ order.payment.catatan_penolakan || order.payment.catatan_admin }}
                     </div>
 
-                    <div v-if="order.payment.bukti_bayar">
+                    <div v-if="order.payment.bukti_bayar_url || order.payment.bukti_bayar">
                         <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
-                        <a :href="`/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
-                            <img :src="`/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover">
+                        <a :href="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
+                            <img :src="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover">
                         </a>
                     </div>
                 </div>
