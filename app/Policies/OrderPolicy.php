@@ -25,4 +25,18 @@ class OrderPolicy
         return $user->id === $order->user_id
             && in_array($order->status, ['menunggu_pembayaran', 'menunggu_verifikasi', 'ditolak'], true);
     }
+
+    public function printReceipt(User $user, Order $order): bool
+    {
+        $isPaid = $order->payment?->status === 'lunas';
+        if (! $isPaid) {
+            return false;
+        }
+
+        if ($user->role === 'pelanggan') {
+            return $user->id === $order->user_id;
+        }
+
+        return in_array($user->role, ['staff', 'admin', 'superadmin'], true);
+    }
 }

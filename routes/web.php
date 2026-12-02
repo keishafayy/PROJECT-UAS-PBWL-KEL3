@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\Admin\{CategoryController, IngredientController, MenuController, QuotaController, ReportController, StaffController, VerificationController};
 use App\Http\Controllers\Api\QuotaApiController;
-use App\Http\Controllers\{DashboardController, KatalogController, OrderController, ProfileController};
+use App\Http\Controllers\{DashboardController, KatalogController, OrderController, ProfileController, ReceiptController};
 use App\Http\Controllers\Staff\KitchenDeliveryController;
-use App\Http\Controllers\SuperAdmin\{ActivityLogController, UserRoleController};
+use App\Http\Controllers\SuperAdmin\{ActivityLogController, SettingController, UserRoleController};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/api/orders/{order}/status', [QuotaApiController::class, 'orderStatus'])->name('api.orders.status');
+    Route::get('/struk/{order}', [ReceiptController::class, 'show'])->name('struk.show');
 
     // Superadmin
     Route::prefix('superadmin')->name('superadmin.')->middleware('role:superadmin')->group(function () {
@@ -33,6 +34,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/users/{user}/role', [UserRoleController::class, 'updateRole'])->name('users.role.update');
         Route::patch('/users/{user}/toggle-active', [UserRoleController::class, 'toggleActive'])->name('users.toggle-active');
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     });
 
     // Pelanggan
@@ -52,11 +55,17 @@ Route::middleware('auth')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('ingredients', IngredientController::class)->except(['show']);
         Route::resource('menus', MenuController::class)->except(['show']);
+        Route::post('/quotas/upsert', [QuotaController::class, 'upsert'])->name('quotas.upsert');
         Route::resource('quotas', QuotaController::class)->except(['show']);
         Route::resource('staff', StaffController::class)->except(['show']);
 
         Route::get('/orders', [VerificationController::class, 'index'])->name('orders.index');
         Route::post('/orders/{order}/verify', [VerificationController::class, 'verify'])->name('orders.verify');
+        Route::post('/orders/{order}/cancel', [VerificationController::class, 'cancel'])->name('orders.cancel');
+    });
+
+    // Laporan (Admin & Superadmin)
+    Route::prefix('admin')->name('admin.')->middleware('role:admin,superadmin')->group(function () {
         Route::get('/reports/penjualan', [ReportController::class, 'penjualan'])->name('reports.penjualan');
         Route::get('/reports/bahan-baku', [ReportController::class, 'rekapBahanBaku'])->name('reports.bahan-baku');
     });

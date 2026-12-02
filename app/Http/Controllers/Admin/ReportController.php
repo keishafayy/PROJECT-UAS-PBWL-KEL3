@@ -20,7 +20,7 @@ class ReportController extends Controller
             ->join('menu_ingredients', 'order_items.menu_id', '=', 'menu_ingredients.menu_id')
             ->join('ingredients', 'menu_ingredients.ingredient_id', '=', 'ingredients.id')
             ->whereDate('orders.tanggal_kirim', $tanggal)
-            ->whereIn('orders.status', ['dikonfirmasi', 'dimasak', 'siap'])
+            ->whereIn('orders.status', ['dikonfirmasi', 'dimasak', 'siap', 'diantar', 'selesai'])
             ->select(
                 'ingredients.id',
                 'ingredients.nama as nama_bahan',
@@ -40,21 +40,43 @@ class ReportController extends Controller
     public function penjualan(Request $request): Response
     {
         $bulan = $request->input('bulan', now()->format('Y-m'));
+        if (! preg_match('/^\d{4}-\d{2}$/', (string) $bulan)) {
+            $bulan = now()->format('Y-m');
+        }
+
+        $tahun = substr($bulan, 0, 4);
+        $bulanNum = (int) substr($bulan, 5, 2);
         $statusValid = ['dikonfirmasi', 'dimasak', 'siap', 'diantar', 'selesai'];
 
         $penjualanHarian = Order::whereIn('status', $statusValid)
-            ->whereYear('tanggal_kirim', substr($bulan, 0, 4))
-            ->whereMonth('tanggal_kirim', (int) substr($bulan, 5, 2))
+            ->whereYear('tanggal_kirim', $tahun)
+            ->whereMonth('tanggal_kirim', $bulanNum)
             ->select(
-                'tanggal_kirim',
+                DB::raw('DATE(tanggal_kirim) as tanggal_kirim'),
                 DB::raw('COUNT(id) as total_pesanan'),
                 DB::raw('SUM(total) as total_omzet')
             )
-            ->groupBy('tanggal_kirim')
+            ->groupBy(DB::raw('DATE(tanggal_kirim)'))
             ->orderBy('tanggal_kirim')
             ->get();
 
         $totalBulanan = $penjualanHarian->sum('total_omzet');
+
+        $yearlyOrders = Order::whereIn('status', $statusValid)
+            ->whereYear('tanggal_kirim', $tahun)
+            ->get(['id', 'tanggal_kirim', 'total']);
+
+        $penjualanBulanan = $yearlyOrders
+            ->groupBy(fn ($o) => $o->tanggal_kirim->format('Y-m'))
+            ->map(function ($group, $ym) {
+                return [
+                    'bulan' => $ym,
+                    'total_pesanan' => $group->count(),
+                    'total_omzet' => (float) $group->sum('total'),
+                ];
+            })
+            ->sortKeys()
+            ->values();
 
         $menuTerlaris = OrderItem::join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('menus', 'order_items.menu_id', '=', 'menus.id')
@@ -71,9 +93,11 @@ class ReportController extends Controller
 
         return Inertia::render('Admin/Reports/Penjualan', [
             'penjualanHarian' => $penjualanHarian,
+            'penjualanBulanan' => $penjualanBulanan,
             'totalBulanan' => $totalBulanan,
             'menuTerlaris' => $menuTerlaris,
             'bulan' => $bulan,
+            'tahun' => $tahun,
         ]);
     }
 }

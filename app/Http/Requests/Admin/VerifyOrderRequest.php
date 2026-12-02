@@ -15,7 +15,15 @@ class VerifyOrderRequest extends FormRequest
     {
         return [
             'is_valid' => ['required', 'boolean'],
+            'catatan_penolakan' => ['required_if:is_valid,false', 'nullable', 'string', 'max:1000'],
             'catatan_admin' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'catatan_penolakan.required_if' => 'Alasan penolakan wajib diisi saat menolak bukti pembayaran.',
         ];
     }
 }
