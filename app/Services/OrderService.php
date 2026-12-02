@@ -24,7 +24,6 @@ class OrderService
 
             $pendingCount = Order::whereDate('tanggal_kirim', $tanggalKirim)
                 ->whereIn('status', ['menunggu_pembayaran', 'menunggu_verifikasi', 'ditolak'])
-                ->lockForUpdate()
                 ->count();
 
             $sisaTersedia = $quota->kuota - $quota->terpakai - $pendingCount;
