@@ -92,8 +92,8 @@ function formatRupiah(value) {
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
                     <img
-                      v-if="menu.foto"
-                      :src="`/storage/${menu.foto}`"
+                      v-if="menu.foto_url || menu.foto"
+                      :src="menu.foto_url || `/storage/${menu.foto}`"
                       :alt="menu.nama"
                       class="w-10 h-10 rounded-lg object-cover border border-slate-200"
                     />

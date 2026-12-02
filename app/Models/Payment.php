@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaStorage;
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
@@ -17,11 +18,18 @@ class Payment extends Model
         'verified_at',
     ];
 
+    protected $appends = ['bukti_bayar_url'];
+
     protected function casts(): array
     {
         return [
             'verified_at' => 'datetime',
         ];
+    }
+
+    public function getBuktiBayarUrlAttribute(): ?string
+    {
+        return MediaStorage::url($this->bukti_bayar);
     }
 
     public function order()

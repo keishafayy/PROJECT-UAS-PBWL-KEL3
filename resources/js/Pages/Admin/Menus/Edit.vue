@@ -140,8 +140,8 @@ function submit() {
         <!-- Foto -->
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Foto Menu</label>
-          <div v-if="menu.foto" class="mb-2 flex items-center gap-3">
-            <img :src="`/storage/${menu.foto}`" :alt="menu.nama" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
+          <div v-if="menu.foto_url || menu.foto" class="mb-2 flex items-center gap-3">
+            <img :src="menu.foto_url || `/storage/${menu.foto}`" :alt="menu.nama" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
             <span class="text-xs text-slate-400">Foto saat ini</span>
           </div>
           <input

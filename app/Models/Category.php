@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaStorage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -14,6 +15,8 @@ class Category extends Model
         'foto',
         'is_active',
     ];
+
+    protected $appends = ['foto_url'];
 
     protected function casts(): array
     {
@@ -29,6 +32,11 @@ class Category extends Model
                 $category->slug = Str::slug($category->nama);
             }
         });
+    }
+
+    public function getFotoUrlAttribute(): ?string
+    {
+        return MediaStorage::url($this->foto);
     }
 
     public function menus()

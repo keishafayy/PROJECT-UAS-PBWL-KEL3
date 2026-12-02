@@ -216,8 +216,8 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
 
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Bukti Pembayaran</p>
-                <div v-if="selectedOrder.payment?.bukti_bayar" class="border border-slate-100 rounded-xl p-2 bg-slate-50">
-                  <img :src="`/storage/${selectedOrder.payment.bukti_bayar}`" alt="Bukti Bayar" class="w-full max-h-72 object-contain rounded-lg" />
+                <div v-if="selectedOrder.payment?.bukti_bayar_url || selectedOrder.payment?.bukti_bayar" class="border border-slate-100 rounded-xl p-2 bg-slate-50">
+                  <img :src="selectedOrder.payment.bukti_bayar_url || `/storage/${selectedOrder.payment.bukti_bayar}`" alt="Bukti Bayar" class="w-full max-h-72 object-contain rounded-lg" />
                 </div>
                 <p v-else class="text-sm text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-3 py-6 text-center">
                   Pelanggan belum mengunggah bukti pembayaran.

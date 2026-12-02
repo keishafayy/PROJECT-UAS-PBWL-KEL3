@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaStorage;
 use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
@@ -17,6 +18,8 @@ class Menu extends Model
         'min_porsi',
     ];
 
+    protected $appends = ['foto_url'];
+
     protected function casts(): array
     {
         return [
@@ -25,6 +28,11 @@ class Menu extends Model
             'is_active' => 'boolean',
             'min_porsi' => 'integer',
         ];
+    }
+
+    public function getFotoUrlAttribute(): ?string
+    {
+        return MediaStorage::url($this->foto);
     }
 
     public function category()

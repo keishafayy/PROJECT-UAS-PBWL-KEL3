@@ -137,7 +137,7 @@
                 <!-- Foto Menu -->
                 <div class="relative h-48 w-full bg-slate-100 overflow-hidden">
                     @if($menu->foto)
-                        <img src="{{ asset('storage/' . $menu->foto) }}" 
+                        <img src="{{ $menu->foto_url }}" 
                              alt="{{ $menu->nama }}" 
                              class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
                     @else

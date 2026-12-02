@@ -6,8 +6,8 @@ use App\Http\Requests\Order\StoreOrderRequest;
 use App\Http\Requests\Order\UploadPaymentRequest;
 use App\Models\{BusinessSetting, Menu, Order};
 use App\Services\{ActivityLogger, OrderService};
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,7 +84,7 @@ class OrderController extends Controller
         $this->authorize('update', $order);
 
         $oldPath = $order->payment?->bukti_bayar;
-        $path = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+        $path = MediaStorage::store($request->file('bukti_bayar'), 'bukti-bayar');
 
         $order->payment()->updateOrCreate(
             ['order_id' => $order->id],
@@ -96,9 +96,7 @@ class OrderController extends Controller
             ]
         );
 
-        if ($oldPath && str_starts_with($oldPath, 'bukti-bayar/')) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        MediaStorage::deleteIfManaged($oldPath, ['bukti-bayar/']);
 
         $order->update(['status' => 'menunggu_verifikasi']);
 
