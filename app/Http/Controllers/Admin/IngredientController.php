@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreIngredientRequest;
+use App\Http\Requests\Admin\UpdateIngredientRequest;
 use App\Models\Ingredient;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,14 +25,9 @@ class IngredientController extends Controller
         return Inertia::render('Admin/Ingredients/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreIngredientRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:ingredients,nama'],
-            'satuan' => ['required', 'string', 'max:50'],
-        ]);
-
-        Ingredient::create($validated);
+        Ingredient::create($request->validated());
 
         return redirect()->route('admin.ingredients.index')
             ->with('success', 'Bahan baku berhasil ditambahkan.');
@@ -44,14 +40,9 @@ class IngredientController extends Controller
         ]);
     }
 
-    public function update(Request $request, Ingredient $ingredient)
+    public function update(UpdateIngredientRequest $request, Ingredient $ingredient)
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:ingredients,nama,' . $ingredient->id],
-            'satuan' => ['required', 'string', 'max:50'],
-        ]);
-
-        $ingredient->update($validated);
+        $ingredient->update($request->validated());
 
         return redirect()->route('admin.ingredients.index')
             ->with('success', 'Bahan baku berhasil diperbarui.');

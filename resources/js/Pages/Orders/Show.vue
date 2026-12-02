@@ -1,10 +1,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { Link, useForm, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 const props = defineProps({
     order: Object,
+    businessSetting: Object,
 });
 
 const currentStatus = ref(props.order.status);
@@ -35,18 +36,35 @@ const formPayment = useForm({
 const uploadBukti = () => {
     formPayment.post(`/orders/${props.order.id}/payment`, {
         preserveScroll: true,
+        forceFormData: true,
         onSuccess: () => formPayment.reset(),
     });
 };
 
 const cancelOrder = () => {
-    if (confirm(`Apakah Anda yakin ingin membatalkan pesanan #${props.order.id}?`)) {
+    if (confirm(`Apakah Anda yakin ingin membatalkan pesanan ${props.order.kode_invoice || '#' + props.order.id}?`)) {
         router.post(`/orders/${props.order.id}/cancel`);
     }
 };
 
 const formatRupiah = (num) => {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num ?? 0);
+};
+
+const paymentBadgeClass = (status) => {
+    switch (status) {
+        case 'lunas': return 'bg-emerald-100 text-emerald-800';
+        case 'ditolak': return 'bg-rose-100 text-rose-800';
+        case 'menunggu_verifikasi':
+        case 'belum_bayar':
+        default: return 'bg-amber-100 text-amber-800';
+    }
+};
+
+const orderBadgeClass = (status) => {
+    if (['ditolak', 'dibatalkan'].includes(status)) return 'bg-rose-100 text-rose-800 border-rose-300';
+    if (['selesai', 'dikonfirmasi'].includes(status)) return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+    return 'bg-amber-100 text-amber-800 border-amber-300';
 };
 
 const getStepNumber = (st) => {
@@ -64,66 +82,64 @@ const getStepNumber = (st) => {
 </script>
 
 <template>
-    <AppLayout :title="`Detail Pesanan #${order.id}`" :page-title="`Detail Pesanan #${order.id}`" page-subtitle="Informasi lengkap rincian pesanan, pembayaran, dan pelacakan pengiriman">
+    <AppLayout :title="`Detail Pesanan ${order.kode_invoice || '#' + order.id}`" :page-title="`Detail Pesanan ${order.kode_invoice || '#' + order.id}`" page-subtitle="Informasi pembayaran simulasi, status verifikasi, dan pelacakan pengiriman">
         <div class="max-w-4xl mx-auto space-y-6">
             <!-- Status Card -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Saat Ini</span>
-                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Pesanan #{{ order.id }}</h2>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kode Invoice</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">{{ order.kode_invoice || `#${order.id}` }}</h2>
                     </div>
-                    <span class="px-3.5 py-1.5 rounded-full text-xs font-bold border uppercase"
-                          :class="['ditolak', 'dibatalkan'].includes(currentStatus) ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300'">
-                        {{ currentStatus.replace('_', ' ') }}
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <a
+                            v-if="order.payment?.status === 'lunas'"
+                            :href="`/struk/${order.id}`"
+                            target="_blank"
+                            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition"
+                        >
+                            Cetak Struk
+                        </a>
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold border uppercase" :class="orderBadgeClass(currentStatus)">
+                            {{ currentStatus.replace('_', ' ') }}
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Step progress -->
                 <div v-if="!['ditolak', 'dibatalkan'].includes(currentStatus)" class="pt-2">
                     <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-[11px] font-medium">
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 1 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            1. Pesan
-                        </div>
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 2 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            2. Verifikasi
-                        </div>
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 3 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            3. Dikonfirmasi
-                        </div>
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 4 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            4. Dimasak
-                        </div>
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 5 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            5. Diantar
-                        </div>
-                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 6 ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">
-                            6. Selesai
-                        </div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 1 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">1. Pesan</div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 2 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">2. Verifikasi</div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 3 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">3. Dikonfirmasi</div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 4 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">4. Dimasak</div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 5 ? 'bg-amber-500 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">5. Diantar</div>
+                        <div class="p-2 rounded-xl" :class="getStepNumber(currentStatus) >= 6 ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'bg-slate-100 text-slate-400'">6. Selesai</div>
                     </div>
                 </div>
             </div>
 
             <!-- Payment Details & Upload -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-                    Informasi Pembayaran
-                </h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-900">Informasi Pembayaran</h3>
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                        Mode simulasi, tidak ada transaksi nyata
+                    </span>
+                </div>
 
-                <!-- Instructions -->
+                <!-- Rekening Fiktif -->
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-2">
-                    <p class="font-bold">Silakan transfer sejumlah <strong>{{ formatRupiah(order.total) }}</strong> ke rekening resmi berikut:</p>
+                    <p class="font-bold">Total Tagihan: <strong>{{ formatRupiah(order.total) }}</strong> · Kode Pesanan: <strong>{{ order.kode_invoice || `#${order.id}` }}</strong></p>
+                    <p>Silakan unggah bukti transfer fiktif ke salah satu rekening simulasi berikut:</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div class="bg-white p-2.5 rounded-lg border border-amber-200">
-                            <span class="text-[10px] text-slate-400 block font-bold">BANK BCA</span>
-                            <span class="font-extrabold text-slate-900 text-sm">8830-1928-3011</span>
-                            <span class="text-[10px] text-slate-500 block">a.n. Katering Rasa Nusantara</span>
+                            <span class="text-[10px] text-slate-400 block font-bold">REKENING SIMULASI 1</span>
+                            <span class="font-bold text-slate-900 text-xs">{{ businessSetting?.rekening_bank_1 || 'Bank BCA 8830-1928-3011 a.n. Katering Rasa Nusantara' }}</span>
                         </div>
                         <div class="bg-white p-2.5 rounded-lg border border-amber-200">
-                            <span class="text-[10px] text-slate-400 block font-bold">BANK MANDIRI</span>
-                            <span class="font-extrabold text-slate-900 text-sm">1370-0019-8273</span>
-                            <span class="text-[10px] text-slate-500 block">a.n. Katering Rasa Nusantara</span>
+                            <span class="text-[10px] text-slate-400 block font-bold">REKENING SIMULASI 2</span>
+                            <span class="font-bold text-slate-900 text-xs">{{ businessSetting?.rekening_bank_2 || 'Bank Mandiri 1370-0019-8273 a.n. Katering Rasa Nusantara' }}</span>
                         </div>
                     </div>
                 </div>
@@ -132,47 +148,49 @@ const getStepNumber = (st) => {
                 <div v-if="order.payment" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
                     <div class="flex items-center justify-between text-xs">
                         <span class="font-semibold text-slate-700">Status Pembayaran:</span>
-                        <span class="font-bold uppercase px-2.5 py-0.5 rounded-full"
-                              :class="order.payment.status === 'valid' ? 'bg-emerald-100 text-emerald-800' : (order.payment.status === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800')">
-                            {{ order.payment.status }}
+                        <span class="font-bold uppercase px-2.5 py-0.5 rounded-full" :class="paymentBadgeClass(order.payment.status)">
+                            {{ order.payment.status.replace('_', ' ') }}
                         </span>
                     </div>
 
-                    <div v-if="order.payment.catatan_admin" class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                        <strong>Catatan Admin:</strong> {{ order.payment.catatan_admin }}
+                    <div v-if="order.payment.catatan_penolakan || order.payment.catatan_admin" class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                        <strong>Catatan Admin:</strong> {{ order.payment.catatan_penolakan || order.payment.catatan_admin }}
                     </div>
 
-                    <div>
+                    <div v-if="order.payment.bukti_bayar">
                         <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
-                        <a :href="`/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block group relative rounded-lg overflow-hidden border border-slate-300">
-                            <img :src="`/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover group-hover:opacity-90 transition">
-                            <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-[11px] opacity-0 group-hover:opacity-100 transition font-semibold">
-                                Klik untuk memperbesar
-                            </span>
+                        <a :href="`/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
+                            <img :src="`/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover">
                         </a>
                     </div>
                 </div>
 
                 <!-- Upload Form -->
-                <form v-if="!order.payment || order.payment.status === 'ditolak' || order.status === 'menunggu_pembayaran'" 
-                      @submit.prevent="uploadBukti" 
-                      class="space-y-3 pt-2">
+                <form
+                    v-if="['menunggu_pembayaran', 'ditolak'].includes(order.status)"
+                    @submit.prevent="uploadBukti"
+                    class="space-y-3 pt-2"
+                >
                     <div>
                         <label for="bukti_bayar" class="block text-xs font-semibold text-slate-700 mb-1">
-                            {{ order.payment ? 'Unggah Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran (Foto/Struk Transfer)' }}
+                            {{ order.payment?.bukti_bayar ? 'Unggah Ulang Bukti Pembayaran (JPG/PNG, maks 2 MB)' : 'Unggah Bukti Pembayaran (JPG/PNG, maks 2 MB)' }}
                         </label>
-                        <input id="bukti_bayar" 
-                               type="file" 
-                               accept="image/*" 
-                               required 
-                               @input="formPayment.bukti_bayar = $event.target.files[0]"
-                               class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer">
+                        <input
+                            id="bukti_bayar"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            required
+                            @input="formPayment.bukti_bayar = $event.target.files[0]"
+                            class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer"
+                        >
                         <p v-if="formPayment.errors.bukti_bayar" class="text-xs text-rose-600 mt-1">{{ formPayment.errors.bukti_bayar }}</p>
                     </div>
 
-                    <button type="submit" 
-                            :disabled="formPayment.processing"
-                            class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50">
+                    <button
+                        type="submit"
+                        :disabled="formPayment.processing"
+                        class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50"
+                    >
                         {{ formPayment.processing ? 'Mengunggah...' : 'Unggah Bukti Transfer' }}
                     </button>
                 </form>
@@ -181,7 +199,6 @@ const getStepNumber = (st) => {
             <!-- Items list -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <h3 class="text-sm font-bold text-slate-900">Rincian Menu yang Dipesan</h3>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
@@ -220,23 +237,28 @@ const getStepNumber = (st) => {
                         <span class="text-[10px] uppercase font-bold text-slate-400 block">Alamat Tujuan:</span>
                         <span class="text-slate-700 mt-0.5 block">{{ order.alamat_pengiriman }}</span>
                     </div>
+                    <div v-if="order.catatan" class="sm:col-span-2">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Catatan Pesanan:</span>
+                        <span class="text-slate-700 mt-0.5 block">{{ order.catatan }}</span>
+                    </div>
                     <div v-if="order.delivery?.staff" class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
                         <span class="text-[10px] uppercase font-bold text-slate-400 block">Kurir / Petugas Pengantar:</span>
                         <span class="font-bold text-slate-900">{{ order.delivery.staff.nama }}</span>
-                        <span class="text-slate-500"> ({{ order.delivery.staff.email }})</span>
+                        <span class="text-slate-500"> ({{ order.delivery.staff.no_hp || order.delivery.staff.email }})</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Back / Cancel -->
             <div class="flex items-center justify-between">
                 <Link href="/orders" class="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition">
                     &larr; Kembali ke Daftar Pesanan
                 </Link>
-                <button v-if="['menunggu_pembayaran', 'menunggu_verifikasi'].includes(currentStatus)" 
-                        @click="cancelOrder" 
-                        type="button" 
-                        class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                <button
+                    v-if="['menunggu_pembayaran', 'menunggu_verifikasi', 'ditolak'].includes(currentStatus)"
+                    @click="cancelOrder"
+                    type="button"
+                    class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                >
                     Batalkan Pesanan
                 </button>
             </div>

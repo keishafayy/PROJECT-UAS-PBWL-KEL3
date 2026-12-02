@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 const form = useForm({
     nama: '',
     email: '',
+    no_hp: '',
     alamat: '',
     password: '',
     password_confirmation: '',
@@ -55,6 +56,17 @@ const submit = () => {
                                placeholder="nama@email.com" 
                                class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
                         <p v-if="form.errors.email" class="text-xs text-rose-600 mt-1">{{ form.errors.email }}</p>
+                    </div>
+
+                    <!-- No HP -->
+                    <div>
+                        <label for="no_hp" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor HP / WhatsApp</label>
+                        <input id="no_hp"
+                               v-model="form.no_hp"
+                               type="text"
+                               placeholder="Contoh: 081234567890"
+                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                        <p v-if="form.errors.no_hp" class="text-xs text-rose-600 mt-1">{{ form.errors.no_hp }}</p>
                     </div>
 
                     <!-- Alamat -->

@@ -1,10 +1,11 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 const props = defineProps({
     orders: Array,
+    cookingSummary: Array,
     tanggal: String,
 });
 
@@ -19,6 +20,13 @@ const updateStatus = (orderId, newStatus) => {
     router.patch(`/staff/orders/${orderId}/status`, { status: newStatus }, { preserveScroll: true });
 };
 
+const nextActionMap = {
+    dikonfirmasi: { status: 'dimasak', label: 'Mulai Masak', btnClass: 'bg-indigo-600 hover:bg-indigo-700' },
+    dimasak: { status: 'siap', label: 'Tandai Siap', btnClass: 'bg-purple-600 hover:bg-purple-700' },
+    siap: { status: 'diantar', label: 'Mulai Antar', btnClass: 'bg-cyan-600 hover:bg-cyan-700' },
+    diantar: { status: 'selesai', label: 'Tandai Selesai', btnClass: 'bg-emerald-600 hover:bg-emerald-700' },
+};
+
 const counts = computed(() => {
     return {
         dikonfirmasi: props.orders.filter(o => o.status === 'dikonfirmasi').length,
@@ -28,18 +36,22 @@ const counts = computed(() => {
         selesai: props.orders.filter(o => o.status === 'selesai').length,
     };
 });
+
+const deliveryOrders = computed(() =>
+    props.orders.filter(o => ['siap', 'diantar', 'selesai'].includes(o.status))
+);
 </script>
 
 <template>
-    <AppLayout title="Dapur & Pengantaran - Staff Katering" page-title="Antrean Dapur & Pengantaran" page-subtitle="Pantau dan perbarui alur proses masak di dapur hingga pengantaran ke pelanggan">
+    <AppLayout title="Dapur & Pengantaran - Staff Katering" page-title="Dapur, Pengantaran & Daftar Masak" page-subtitle="Kelola jadwal masak per menu, antrean status berurutan, dan pengantaran ke pelanggan">
         <div class="space-y-6">
             <!-- Filter & Mode Switcher -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <form @submit.prevent="filterTanggal" class="flex flex-wrap items-center gap-3">
                     <label for="tanggal" class="text-xs font-bold text-slate-700">Tanggal Pengantaran:</label>
-                    <input id="tanggal" 
-                           v-model="selectedTanggal" 
-                           type="date" 
+                    <input id="tanggal"
+                           v-model="selectedTanggal"
+                           type="date"
                            class="rounded-xl border-slate-200 text-xs py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-slate-50">
                     <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                         Tampilkan
@@ -49,20 +61,15 @@ const counts = computed(() => {
                     </button>
                 </form>
 
-                <div class="flex items-center gap-2 border border-slate-200 p-1 rounded-xl bg-slate-50 self-start md:self-auto">
-                    <button type="button" 
-                            @click="viewMode = 'kanban'" 
-                            :class="viewMode === 'kanban' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" /></svg>
+                <div class="flex flex-wrap items-center gap-1.5 border border-slate-200 p-1 rounded-xl bg-slate-50 self-start lg:self-auto">
+                    <button type="button" @click="viewMode = 'kanban'" :class="viewMode === 'kanban' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'" class="px-3 py-1.5 rounded-lg text-xs transition">
                         Papan Kanban
                     </button>
-                    <button type="button" 
-                            @click="viewMode = 'table'" 
-                            :class="viewMode === 'table' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
-                        Tabel Ringkas
+                    <button type="button" @click="viewMode = 'masak'" :class="viewMode === 'masak' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'" class="px-3 py-1.5 rounded-lg text-xs transition">
+                        Daftar Masak ({{ cookingSummary.length }})
+                    </button>
+                    <button type="button" @click="viewMode = 'antar'" :class="viewMode === 'antar' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'" class="px-3 py-1.5 rounded-lg text-xs transition">
+                        Daftar Antar ({{ deliveryOrders.length }})
                     </button>
                 </div>
             </div>
@@ -86,7 +93,7 @@ const counts = computed(() => {
                     <p class="text-xl font-extrabold text-orange-600 mt-0.5">{{ counts.diantar }}</p>
                 </div>
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center col-span-2 sm:col-span-1">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Selesai Hari Ini</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Selesai</span>
                     <p class="text-xl font-extrabold text-emerald-600 mt-0.5">{{ counts.selesai }}</p>
                 </div>
             </div>
@@ -96,33 +103,29 @@ const counts = computed(() => {
                 <!-- 1. Menunggu Dimasak -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> 1. Menunggu Dimasak
-                        </span>
+                        <span class="text-xs font-bold text-indigo-900">1. Menunggu Dimasak</span>
                         <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">{{ counts.dikonfirmasi }}</span>
                     </div>
-
-                    <div class="space-y-3 min-h-[250px]">
-                        <div v-for="order in orders.filter(o => o.status === 'dikonfirmasi')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-amber-300 transition">
+                    <div class="space-y-3 min-h-[220px]">
+                        <div v-for="order in orders.filter(o => o.status === 'dikonfirmasi')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="font-extrabold text-slate-900">#{{ order.id }}</span>
-                                <span class="text-[10px] text-slate-400 font-medium">Jam: {{ new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
+                                <span class="font-extrabold text-slate-900">{{ order.kode_invoice || `#${order.id}` }}</span>
+                                <a v-if="order.payment?.status === 'lunas'" :href="`/struk/${order.id}`" target="_blank" class="text-[11px] font-semibold text-emerald-700 hover:underline">Struk</a>
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
-                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">📍 {{ order.alamat_pengiriman }}</p>
+                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
                             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
                                 <div v-for="item in order.items" :key="item.id" class="flex items-center justify-between text-xs text-slate-700">
-                                    <span class="font-medium truncate max-w-[130px]">{{ item.menu?.nama || 'Menu' }}</span>
-                                    <span class="font-extrabold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded text-[10px]">&times; {{ item.jumlah }}</span>
+                                    <span class="font-medium truncate max-w-[140px]">{{ item.menu?.nama || 'Menu' }}</span>
+                                    <span class="font-extrabold text-amber-600">&times; {{ item.jumlah }}</span>
                                 </div>
                             </div>
-                            <button @click="updateStatus(order.id, 'dimasak')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl shadow-sm transition bg-indigo-600 hover:bg-indigo-700">
+                            <button @click="updateStatus(order.id, 'dimasak')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700">
                                 Mulai Masak &rarr;
                             </button>
                         </div>
-
                         <div v-if="counts.dikonfirmasi === 0" class="py-8 text-center text-xs text-slate-400">Tidak ada antrean masak</div>
                     </div>
                 </div>
@@ -130,33 +133,29 @@ const counts = computed(() => {
                 <!-- 2. Proses Masak -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></span> 2. Proses Masak
-                        </span>
+                        <span class="text-xs font-bold text-purple-900">2. Proses Masak</span>
                         <span class="text-[11px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">{{ counts.dimasak }}</span>
                     </div>
-
-                    <div class="space-y-3 min-h-[250px]">
-                        <div v-for="order in orders.filter(o => o.status === 'dimasak')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-amber-300 transition">
+                    <div class="space-y-3 min-h-[220px]">
+                        <div v-for="order in orders.filter(o => o.status === 'dimasak')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="font-extrabold text-slate-900">#{{ order.id }}</span>
-                                <span class="text-[10px] text-slate-400 font-medium">Jam: {{ new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
+                                <span class="font-extrabold text-slate-900">{{ order.kode_invoice || `#${order.id}` }}</span>
+                                <a v-if="order.payment?.status === 'lunas'" :href="`/struk/${order.id}`" target="_blank" class="text-[11px] font-semibold text-emerald-700 hover:underline">Struk</a>
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
-                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">📍 {{ order.alamat_pengiriman }}</p>
+                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
                             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
                                 <div v-for="item in order.items" :key="item.id" class="flex items-center justify-between text-xs text-slate-700">
-                                    <span class="font-medium truncate max-w-[130px]">{{ item.menu?.nama || 'Menu' }}</span>
-                                    <span class="font-extrabold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded text-[10px]">&times; {{ item.jumlah }}</span>
+                                    <span class="font-medium truncate max-w-[140px]">{{ item.menu?.nama || 'Menu' }}</span>
+                                    <span class="font-extrabold text-amber-600">&times; {{ item.jumlah }}</span>
                                 </div>
                             </div>
-                            <button @click="updateStatus(order.id, 'siap')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl shadow-sm transition bg-purple-600 hover:bg-purple-700">
-                                Selesai Masak (Siap) &rarr;
+                            <button @click="updateStatus(order.id, 'siap')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700">
+                                Tandai Siap &rarr;
                             </button>
                         </div>
-
                         <div v-if="counts.dimasak === 0" class="py-8 text-center text-xs text-slate-400">Tidak ada yang sedang dimasak</div>
                     </div>
                 </div>
@@ -164,40 +163,37 @@ const counts = computed(() => {
                 <!-- 3. Siap & Dalam Antar -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-cyan-900 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> 3. Siap & Antar
-                        </span>
+                        <span class="text-xs font-bold text-cyan-900">3. Siap & Antar</span>
                         <span class="text-[11px] font-bold bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded-full">{{ counts.siap + counts.diantar }}</span>
                     </div>
-
-                    <div class="space-y-3 min-h-[250px]">
-                        <!-- Siap Diantar -->
-                        <div v-for="order in orders.filter(o => o.status === 'siap')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-amber-300 transition">
+                    <div class="space-y-3 min-h-[220px]">
+                        <div v-for="order in orders.filter(o => o.status === 'siap')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="font-extrabold text-slate-900">#{{ order.id }}</span>
+                                <span class="font-extrabold text-slate-900">{{ order.kode_invoice || `#${order.id}` }}</span>
                                 <span class="text-[10px] text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded font-bold">Siap</span>
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
-                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">📍 {{ order.alamat_pengiriman }}</p>
+                                <p class="text-[11px] text-slate-500">HP: {{ order.user?.no_hp || '-' }}</p>
+                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
-                            <button @click="updateStatus(order.id, 'diantar')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl shadow-sm transition bg-cyan-600 hover:bg-cyan-700">
-                                Kirim / Berangkat &rarr;
+                            <button @click="updateStatus(order.id, 'diantar')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-cyan-600 hover:bg-cyan-700">
+                                Mulai Antar &rarr;
                             </button>
                         </div>
 
-                        <!-- Dalam Antar -->
-                        <div v-for="order in orders.filter(o => o.status === 'diantar')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-amber-300 transition">
+                        <div v-for="order in orders.filter(o => o.status === 'diantar')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="font-extrabold text-slate-900">#{{ order.id }}</span>
+                                <span class="font-extrabold text-slate-900">{{ order.kode_invoice || `#${order.id}` }}</span>
                                 <span class="text-[10px] text-orange-700 bg-orange-50 px-2 py-0.5 rounded font-bold">Diantar</span>
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
-                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">📍 {{ order.alamat_pengiriman }}</p>
+                                <p class="text-[11px] text-slate-500">HP: {{ order.user?.no_hp || '-' }}</p>
+                                <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
-                            <button @click="updateStatus(order.id, 'selesai')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl shadow-sm transition bg-emerald-600 hover:bg-emerald-700">
-                                Tandai Sampai (Selesai) &check;
+                            <button @click="updateStatus(order.id, 'selesai')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700">
+                                Tandai Selesai &check;
                             </button>
                         </div>
 
@@ -208,69 +204,106 @@ const counts = computed(() => {
                 <!-- 4. Selesai -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 4. Selesai
-                        </span>
+                        <span class="text-xs font-bold text-emerald-900">4. Selesai</span>
                         <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">{{ counts.selesai }}</span>
                     </div>
-
-                    <div class="space-y-3 min-h-[250px]">
-                        <div v-for="order in orders.filter(o => o.status === 'selesai')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm opacity-85">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="font-extrabold text-slate-900 text-xs">#{{ order.id }} - {{ order.user?.nama || 'Pelanggan' }}</span>
-                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Selesai</span>
+                    <div class="space-y-3 min-h-[220px]">
+                        <div v-for="order in orders.filter(o => o.status === 'selesai')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-extrabold text-slate-900 text-xs">{{ order.kode_invoice || `#${order.id}` }}</span>
+                                <a v-if="order.payment?.status === 'lunas'" :href="`/struk/${order.id}`" target="_blank" class="text-[11px] font-semibold text-emerald-700 hover:underline">Struk</a>
                             </div>
-                            <p class="text-[11px] text-slate-500 truncate">📍 {{ order.alamat_pengiriman }}</p>
+                            <p class="text-xs font-medium text-slate-700">{{ order.user?.nama || 'Pelanggan' }}</p>
+                            <p class="text-[11px] text-slate-500 truncate">{{ order.alamat_pengiriman }}</p>
                         </div>
-
-                        <div v-if="counts.selesai === 0" class="py-8 text-center text-xs text-slate-400">Belum ada pesanan selesai hari ini</div>
+                        <div v-if="counts.selesai === 0" class="py-8 text-center text-xs text-slate-400">Belum ada pesanan selesai</div>
                     </div>
                 </div>
             </div>
 
-            <!-- TABLE VIEW -->
+            <!-- DAFTAR MASAK PER MENU -->
+            <div v-else-if="viewMode === 'masak'" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-900">Daftar Masak Per Menu — Tanggal {{ selectedTanggal }}</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Rekap total porsi per menu dari pesanan berstatus dikonfirmasi, dimasak, dan siap.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase text-[11px]">
+                            <tr>
+                                <th class="py-3.5 px-6">#</th>
+                                <th class="py-3.5 px-6">Nama Menu</th>
+                                <th class="py-3.5 px-6">Kategori</th>
+                                <th class="py-3.5 px-6 text-center">Jumlah Pesanan</th>
+                                <th class="py-3.5 px-6 text-right">Total Porsi Dimasak</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr v-if="cookingSummary.length === 0">
+                                <td colspan="5" class="py-10 text-center text-xs text-slate-400">Tidak ada jadwal masak untuk tanggal {{ selectedTanggal }}.</td>
+                            </tr>
+                            <tr v-for="(row, idx) in cookingSummary" :key="row.menu_id" class="hover:bg-slate-50">
+                                <td class="py-3.5 px-6 text-slate-500">{{ idx + 1 }}</td>
+                                <td class="py-3.5 px-6 font-bold text-slate-800">{{ row.menu_nama }}</td>
+                                <td class="py-3.5 px-6 text-slate-600">{{ row.category_nama || '-' }}</td>
+                                <td class="py-3.5 px-6 text-center text-slate-600">{{ row.jumlah_pesanan }} pesanan</td>
+                                <td class="py-3.5 px-6 text-right font-extrabold text-amber-600">{{ row.total_porsi }} porsi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DAFTAR ANTAR -->
             <div v-else class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-900">Daftar Pengantaran — Tanggal {{ selectedTanggal }}</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Pesanan siap antar beserta alamat pengiriman, no HP penerima, dan aksi status berurutan.</p>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
-                                <th class="py-3 px-4">Order</th>
-                                <th class="py-3 px-4">Pemesan & Lokasi</th>
-                                <th class="py-3 px-4">Menu & Jumlah</th>
+                                <th class="py-3 px-4">Kode</th>
+                                <th class="py-3 px-4">Pemesan & No HP</th>
+                                <th class="py-3 px-4">Alamat Pengiriman</th>
                                 <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4 text-right">Ubah Status</th>
+                                <th class="py-3 px-4">Kurir</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            <tr v-for="order in orders" :key="order.id" class="hover:bg-slate-50">
-                                <td class="py-3.5 px-4 font-bold text-slate-900">#{{ order.id }}</td>
+                            <tr v-if="deliveryOrders.length === 0">
+                                <td colspan="6" class="py-10 text-center text-slate-400">Belum ada pesanan siap antar untuk tanggal {{ selectedTanggal }}.</td>
+                            </tr>
+                            <tr v-for="order in deliveryOrders" :key="order.id" class="hover:bg-slate-50">
+                                <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">{{ order.kode_invoice || `#${order.id}` }}</td>
                                 <td class="py-3.5 px-4">
                                     <p class="font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
-                                    <p class="text-[11px] text-slate-500 truncate max-w-xs">{{ order.alamat_pengiriman }}</p>
+                                    <p class="text-[11px] text-slate-500">HP: {{ order.user?.no_hp || '-' }}</p>
                                 </td>
-                                <td class="py-3.5 px-4">
-                                    <div v-for="item in order.items" :key="item.id">
-                                        {{ item.menu?.nama || 'Menu' }} &times; <strong>{{ item.jumlah }}</strong>
-                                    </div>
-                                </td>
+                                <td class="py-3.5 px-4 text-slate-700 max-w-xs">{{ order.alamat_pengiriman }}</td>
                                 <td class="py-3.5 px-4">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase"
-                                          :class="order.status === 'dimasak' ? 'bg-purple-100 text-purple-800' : (order.status === 'siap' ? 'bg-cyan-100 text-cyan-800' : (order.status === 'diantar' ? 'bg-orange-100 text-orange-800' : (order.status === 'selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800')))">
+                                          :class="order.status === 'selesai' ? 'bg-emerald-100 text-emerald-800' : (order.status === 'diantar' ? 'bg-orange-100 text-orange-800' : 'bg-cyan-100 text-cyan-800')">
                                         {{ order.status }}
                                     </span>
                                 </td>
-                                <td class="py-3.5 px-4 text-right">
-                                    <select :value="order.status" @change="updateStatus(order.id, $event.target.value)" class="rounded-lg border-slate-200 text-xs py-1 px-2 bg-slate-50">
-                                        <option value="dikonfirmasi">Dikonfirmasi</option>
-                                        <option value="dimasak">Dimasak</option>
-                                        <option value="siap">Siap Diantar</option>
-                                        <option value="diantar">Diantar</option>
-                                        <option value="selesai">Selesai</option>
-                                    </select>
+                                <td class="py-3.5 px-4 text-slate-600">{{ order.delivery?.staff?.nama || '-' }}</td>
+                                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+                                    <a v-if="order.payment?.status === 'lunas'" :href="`/struk/${order.id}`" target="_blank" class="inline-block px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold">
+                                        Struk
+                                    </a>
+                                    <button
+                                        v-if="nextActionMap[order.status]"
+                                        type="button"
+                                        @click="updateStatus(order.id, nextActionMap[order.status].status)"
+                                        class="px-3 py-1.5 rounded-lg text-white font-semibold transition"
+                                        :class="nextActionMap[order.status].btnClass"
+                                    >
+                                        {{ nextActionMap[order.status].label }}
+                                    </button>
                                 </td>
-                            </tr>
-                            <tr v-if="orders.length === 0">
-                                <td colspan="5" class="py-8 text-center text-slate-400">Tidak ada pesanan untuk tanggal {{ selectedTanggal }}.</td>
                             </tr>
                         </tbody>
                     </table>

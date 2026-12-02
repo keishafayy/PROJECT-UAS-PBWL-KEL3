@@ -20,5 +20,5 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('katalog.index', absolute: false));
+    $response->assertRedirect(route('pelanggan.dashboard', absolute: false));
 });

@@ -53,6 +53,12 @@ function changeRole(user, newRole) {
   })
 }
 
+function toggleActive(user) {
+  router.patch(`/superadmin/users/${user.id}/toggle-active`, {}, {
+    preserveScroll: true,
+  })
+}
+
 const roleBadge = {
   superadmin: 'bg-red-100 text-red-700',
   admin: 'bg-purple-100 text-purple-700',
@@ -117,6 +123,7 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Email</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Alamat</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Role</th>
+                <th class="text-center px-6 py-4 font-semibold text-slate-600">Status</th>
                 <th class="text-center px-6 py-4 font-semibold text-slate-600">Aksi</th>
               </tr>
             </thead>
@@ -125,7 +132,7 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
                 v-if="users.data.length === 0"
                 title="Tidak Ada User Ditemukan"
                 message="Belum ada user yang cocok dengan filter, atau data user masih kosong."
-                :colspan="6"
+                :colspan="7"
               />
               <tr
                 v-for="(user, idx) in users.data"
@@ -152,8 +159,24 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
                     <option v-for="r in roleOptions" :key="r" :value="r">{{ r }}</option>
                   </select>
                 </td>
+                <td class="px-6 py-4 text-center">
+                  <span
+                    class="px-2.5 py-1 rounded-full text-xs font-semibold"
+                    :class="user.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+                  >
+                    {{ user.is_active ? 'Aktif' : 'Nonaktif' }}
+                  </span>
+                </td>
                 <td class="px-6 py-4">
                   <div class="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      @click="toggleActive(user)"
+                      class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg font-medium transition"
+                      :class="user.is_active ? 'bg-amber-50 text-amber-700 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
+                    >
+                      {{ user.is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                    </button>
                     <Link
                       :href="`/superadmin/users/${user.id}/edit`"
                       class="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition"

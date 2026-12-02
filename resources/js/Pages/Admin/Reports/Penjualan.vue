@@ -6,9 +6,11 @@ import { ref, computed } from 'vue'
 
 const props = defineProps({
   penjualanHarian: Array,
+  penjualanBulanan: Array,
   totalBulanan: [Number, String],
   menuTerlaris: Array,
   bulan: String,
+  tahun: String,
 })
 
 const selectedBulan = ref(props.bulan)
@@ -23,6 +25,16 @@ function applyFilter() {
 const totalPesanan = computed(() =>
   props.penjualanHarian.reduce((sum, row) => sum + Number(row.total_pesanan || 0), 0)
 )
+
+const maxMenuTerjual = computed(() => {
+  const vals = (props.menuTerlaris || []).map((m) => Number(m.total_terjual || 0))
+  return Math.max(1, ...vals)
+})
+
+const maxBulananOmzet = computed(() => {
+  const vals = (props.penjualanBulanan || []).map((b) => Number(b.total_omzet || 0))
+  return Math.max(1, ...vals)
+})
 
 function formatRupiah(value) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value ?? 0)
@@ -41,18 +53,14 @@ function formatBulan(value) {
 </script>
 
 <template>
-  <AppLayout title="Laporan Penjualan" page-title="Laporan Penjualan" page-subtitle="Ringkasan omzet harian dan menu terlaris katering">
+  <AppLayout title="Laporan Penjualan" page-title="Laporan Penjualan" page-subtitle="Rekap omzet harian, bulanan, dan grafik menu terlaris">
     <div class="space-y-6">
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-800">Laporan Penjualan</h1>
-          <p class="text-sm text-slate-500 mt-1">Periode {{ formatBulan(bulan) }}</p>
-        </div>
-      </div>
-
       <!-- Filter -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Laporan Penjualan — {{ formatBulan(bulan) }}</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Mencakup pesanan yang sudah dikonfirmasi / lunas hingga selesai.</p>
+        </div>
         <form @submit.prevent="applyFilter" class="flex flex-wrap items-end gap-3">
           <div>
             <label for="bulan" class="block text-xs font-bold text-slate-700 mb-1">Pilih Bulan</label>
@@ -72,16 +80,65 @@ function formatBulan(value) {
       <!-- Ringkasan Kartu -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Omzet</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Omzet Bulan Dipilih</p>
           <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ formatRupiah(totalBulanan) }}</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pesanan</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pesanan Bulan Ini</p>
           <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ totalPesanan }}</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Menu Terlaris</p>
           <p class="text-base font-bold text-slate-700 mt-1 truncate">{{ menuTerlaris?.[0]?.nama ?? '-' }}</p>
+        </div>
+      </div>
+
+      <!-- Grafik Menu Terlaris -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Grafik Top Menu Terlaris</h2>
+          <p class="text-xs text-slate-500">Perbandingan jumlah porsi terjual antar menu</p>
+        </div>
+        <div v-if="menuTerlaris.length === 0" class="py-8 text-center text-xs text-slate-400">
+          Belum ada data penjualan menu untuk ditampilkan.
+        </div>
+        <div v-else class="space-y-3">
+          <div v-for="menu in menuTerlaris" :key="menu.nama" class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700 truncate pr-4">{{ menu.nama }}</span>
+              <span class="font-bold text-amber-700 shrink-0">{{ menu.total_terjual }} porsi ({{ formatRupiah(menu.total_pendapatan) }})</span>
+            </div>
+            <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300"
+                :style="{ width: `${Math.max(4, Math.round((Number(menu.total_terjual) / maxMenuTerjual) * 100))}%` }"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rekap Penjualan Bulanan (Tahun Terpilih) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800">Rekap Penjualan Bulanan (Tahun {{ tahun }})</h2>
+        </div>
+        <div class="p-6 space-y-3" v-if="penjualanBulanan?.length">
+          <div v-for="row in penjualanBulanan" :key="row.bulan" class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700 capitalize">{{ formatBulan(row.bulan) }} ({{ row.total_pesanan }} pesanan)</span>
+              <span class="font-bold text-emerald-700">{{ formatRupiah(row.total_omzet) }}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-emerald-500"
+                :style="{ width: `${Math.max(4, Math.round((Number(row.total_omzet) / maxBulananOmzet) * 100))}%` }"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <div v-else class="px-6 py-8 text-center text-xs text-slate-400">
+          Belum ada transaksi penjualan pada tahun {{ tahun }}.
         </div>
       </div>
 
@@ -110,41 +167,6 @@ function formatBulan(value) {
                 <td class="px-6 py-4 font-medium text-slate-800">{{ formatTanggal(row.tanggal_kirim) }}</td>
                 <td class="px-6 py-4 text-center text-slate-600">{{ row.total_pesanan }}</td>
                 <td class="px-6 py-4 text-right font-semibold text-emerald-600">{{ formatRupiah(row.total_omzet) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Menu Terlaris -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100">
-          <h2 class="text-sm font-bold text-slate-800">Top 10 Menu Terlaris</h2>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
-              <tr>
-                <th class="text-left px-6 py-4 font-semibold text-slate-600">#</th>
-                <th class="text-left px-6 py-4 font-semibold text-slate-600">Nama Menu</th>
-                <th class="text-center px-6 py-4 font-semibold text-slate-600">Total Terjual</th>
-                <th class="text-right px-6 py-4 font-semibold text-slate-600">Total Pendapatan</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-50">
-              <EmptyState
-                v-if="menuTerlaris.length === 0"
-                title="Belum Ada Data Menu"
-                message="Belum ada menu terjual yang tercatat pada periode ini."
-                :colspan="4"
-              />
-              <tr v-for="(menu, idx) in menuTerlaris" :key="menu.nama" class="hover:bg-slate-50 transition">
-                <td class="px-6 py-4 text-slate-500">{{ idx + 1 }}</td>
-                <td class="px-6 py-4 font-medium text-slate-800">{{ menu.nama }}</td>
-                <td class="px-6 py-4 text-center">
-                  <span class="bg-amber-50 text-amber-600 text-xs font-semibold px-2.5 py-1 rounded-full">{{ menu.total_terjual }} porsi</span>
-                </td>
-                <td class="px-6 py-4 text-right font-semibold text-slate-700">{{ formatRupiah(menu.total_pendapatan) }}</td>
               </tr>
             </tbody>
           </table>

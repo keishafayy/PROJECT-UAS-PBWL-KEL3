@@ -12,6 +12,8 @@ const form = useForm({
   nama: '',
   harga: '',
   stok: '',
+  min_porsi: 1,
+  is_active: true,
   deskripsi: '',
   foto: null,
   ingredients: [],
@@ -75,8 +77,8 @@ function submit() {
           <p v-if="form.errors.nama" class="mt-1 text-xs text-red-500">{{ form.errors.nama }}</p>
         </div>
 
-        <!-- Harga & Stok -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Harga, Stok & Min Porsi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Harga (Rp) <span class="text-red-500">*</span></label>
             <input
@@ -101,7 +103,24 @@ function submit() {
             />
             <p v-if="form.errors.stok" class="mt-1 text-xs text-red-500">{{ form.errors.stok }}</p>
           </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Minimal Porsi <span class="text-red-500">*</span></label>
+            <input
+              v-model="form.min_porsi"
+              type="number"
+              min="1"
+              placeholder="1"
+              class="w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              :class="form.errors.min_porsi ? 'border-red-400 bg-red-50' : 'border-slate-200'"
+            />
+            <p v-if="form.errors.min_porsi" class="mt-1 text-xs text-red-500">{{ form.errors.min_porsi }}</p>
+          </div>
         </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-4 w-4">
+          <span class="text-sm font-medium text-slate-700">Menu aktif dan dapat dipesan pelanggan</span>
+        </label>
 
         <!-- Deskripsi -->
         <div>

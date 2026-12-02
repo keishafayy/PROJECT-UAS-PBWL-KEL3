@@ -1,58 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Katering Rasa Nusantara — Website Pemesanan Katering Berbasis Jadwal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web pemesanan katering terjadwal menggunakan **Laravel 13**, **Inertia.js + Vue 3**, **Tailwind CSS**, dan **SQLite** (untuk development).
 
-## About Laravel
+> **Catatan Mode Simulasi**: Fitur pembayaran pada proyek ini bersifat **simulasi untuk keperluan tugas** (menggunakan rekening bank fiktif dan upload bukti gambar lokal). Tidak ada transaksi pembayaran nyata.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama per Role
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. **Superadmin**
+   - Dashboard ringkasan pengguna & aktivitas sistem
+   - Kelola akun pengguna (tambah, ubah role, aktifkan/nonaktifkan, hapus)
+   - Pengaturan usaha (nama usaha, alamat, kontak, rekening simulasi untuk struk)
+   - Log aktivitas sistem
+   - Akses penuh laporan penjualan & rekap bahan baku
+2. **Admin**
+   - Dashboard harian (pesanan hari ini, menunggu verifikasi, kuota terpakai)
+   - CRUD kategori, menu (foto, harga, stok, minimal porsi, resep bahan), bahan baku, dan akun staff
+   - Pengaturan kuota harian melalui tampilan kalender
+   - Verifikasi bukti bayar (Terima/Lunas atau Tolak wajib alasan) & pembatalan manual (mengembalikan stok dan kuota)
+   - Laporan penjualan harian, bulanan, grafik menu terlaris, dan rekap kebutuhan bahan baku per tanggal
+3. **Staff (Dapur & Kurir)**
+   - Dashboard operasional harian
+   - Daftar masak per tanggal (dikelompokkan per menu beserta total porsi)
+   - Papan antrean status berurutan (`dimasak -> siap -> diantar -> selesai`, tidak boleh loncat)
+   - Daftar pengantaran lengkap dengan alamat, nomor HP pelanggan, dan cetak struk
+4. **Pelanggan**
+   - Landing page, katalog menu dengan filter kategori & pencarian, dan detail menu
+   - Kalender ketersediaan kuota per bulan (tanggal penuh/lewat otomatis terkunci)
+   - Keranjang, checkout (`kode_invoice` `INV-YYYYMMDD-0001`), upload bukti transfer simulasi
+   - Riwayat pesanan, pelacakan status, dan cetak struk (`/struk/{order}`) setelah pembayaran lunas
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Cara Install & Menjalankan di Windows (Laragon + PowerShell)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Pastikan PHP `>= 8.3`, Composer, dan Node.js sudah terpasang. Di PowerShell Windows, gunakan `npm.cmd` (bukan `npm`).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+```powershell
+# 1. Masuk ke folder proyek
+cd C:\laragon\www\UAS-PBWL\PROJECT-UAS-PBWL-KEL3
 
-## Agentic Development
+# 2. Install dependensi PHP
+composer install
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+# 3. Salin file environment
+copy .env.example .env
 
-```bash
-composer require laravel/boost --dev
+# 4. Generate application key
+php artisan key:generate
 
-php artisan boost:install
+# 5. Jalankan migrasi dan seeder (SQLite otomatis dibuat bila belum ada)
+php artisan migrate --seed
+
+# 6. Buat symlink storage publik untuk foto menu, kategori, dan bukti bayar
+php artisan storage:link
+
+# 7. Install dependensi frontend
+npm.cmd install
+
+# 8. Jalankan Vite dev server (atau npm.cmd run build untuk build statis)
+npm.cmd run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka terminal PowerShell baru lalu jalankan server Laravel:
 
-## Contributing
+```powershell
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Akses aplikasi di browser melalui `http://127.0.0.1:8000` (atau `http://localhost:8000`).
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Akun Demo (4 Role)
 
-## Security Vulnerabilities
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Superadmin** | `superadmin@catering.com` | `suparminjosjis` |
+| **Admin** | `admin@catering.com` | `adminkece` |
+| **Staff** | `staff@catering.com` | `catering04` |
+| **Pelanggan** | `pelanggan@catering.com` | `password` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Gambar Placeholder Menu & Kategori
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Seeder menyertakan 8 kategori dan 24 menu dengan gambar placeholder lokal di folder:
+
+```text
+storage/app/public/placeholders/
+```
+
+Anda dapat mengganti file di folder tersebut atau mengunggah foto asli (JPG/PNG, maks 2 MB) langsung melalui halaman **Admin -> Kategori Menu** dan **Admin -> Kelola Menu**.
+
+---
+
+## Menjalankan Pengujian Otomatis
+
+```powershell
+php artisan test
+```

@@ -144,7 +144,13 @@ const isCurrentUrl = (path) => {
                             <div v-if="user?.role === 'pelanggan'">
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Pemesanan</div>
                                 <div class="space-y-1">
-                                    <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <Link href="/pelanggan/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/pelanggan/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                        Dashboard
+                                    </Link>
+                                    <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="page.url === '/' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                        Beranda
+                                    </Link>
+                                    <Link href="/katalog" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/katalog') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
                                         Katalog Menu
                                     </Link>
                                     <Link href="/orders/create" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/orders/create') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
@@ -160,6 +166,9 @@ const isCurrentUrl = (path) => {
                             <div v-if="user?.role === 'staff'">
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Operasional Staff</div>
                                 <div class="space-y-1">
+                                    <Link href="/staff/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/staff/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                        Dashboard Staff
+                                    </Link>
                                     <Link href="/staff/orders" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/staff/orders') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
                                         Antrean Dapur & Antar
                                     </Link>
@@ -171,6 +180,7 @@ const isCurrentUrl = (path) => {
                                 <div>
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Operasional Admin</div>
                                     <div class="space-y-1">
+                                        <Link href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Dashboard Admin</Link>
                                         <Link href="/admin/orders" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/orders') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Verifikasi Pesanan</Link>
                                         <Link href="/admin/menus" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/menus') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Kelola Menu</Link>
                                         <Link href="/admin/categories" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/categories') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Kategori Menu</Link>
@@ -192,14 +202,20 @@ const isCurrentUrl = (path) => {
                             <div v-if="user?.role === 'superadmin'">
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Administrasi Utama</div>
                                 <div class="space-y-1">
+                                    <Link href="/superadmin/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Dashboard Superadmin</Link>
                                     <Link href="/superadmin/users" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/users') && !isCurrentUrl('/superadmin/users/create') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Manajemen Role User</Link>
                                     <Link href="/superadmin/users/create" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/users/create') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Tambah Pengguna</Link>
+                                    <Link href="/superadmin/activity-logs" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/activity-logs') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Log Aktivitas</Link>
+                                    <Link href="/superadmin/settings" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/settings') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Pengaturan Usaha</Link>
+                                    <Link href="/admin/reports/penjualan" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/reports/penjualan') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Laporan Penjualan</Link>
+                                    <Link href="/admin/reports/bahan-baku" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/reports/bahan-baku') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Rekap Bahan Baku</Link>
                                 </div>
                             </div>
 
                             <!-- Guest -->
                             <div v-if="!user" class="space-y-1">
-                                <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Katalog Menu</Link>
+                                <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="page.url === '/' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Beranda</Link>
+                                <Link href="/katalog" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/katalog') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">Katalog Menu</Link>
                                 <Link href="/login" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Masuk Akun</Link>
                                 <Link href="/register" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-orange-600 bg-orange-50 hover:bg-orange-100">Daftar Akun Baru</Link>
                             </div>
@@ -260,7 +276,15 @@ const isCurrentUrl = (path) => {
                         <div v-if="user?.role === 'pelanggan'">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Pemesanan</div>
                             <div class="space-y-1">
-                                <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/') ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
+                                <Link href="/pelanggan/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/pelanggan/dashboard') ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                    Dashboard
+                                </Link>
+                                <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="page.url === '/' ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                    Beranda
+                                </Link>
+                                <Link href="/katalog" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/katalog') ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
                                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
                                     Katalog Menu
                                 </Link>
@@ -279,6 +303,10 @@ const isCurrentUrl = (path) => {
                         <div v-if="user?.role === 'staff'">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Dapur & Pengantaran</div>
                             <div class="space-y-1">
+                                <Link href="/staff/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/staff/dashboard') ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                    Dashboard Staff
+                                </Link>
                                 <Link href="/staff/orders" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/staff/orders') ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/20' : 'text-slate-600 hover:bg-slate-100'">
                                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                                     Antrean Dapur & Antar
@@ -291,6 +319,10 @@ const isCurrentUrl = (path) => {
                             <div>
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Operasional Admin</div>
                                 <div class="space-y-1">
+                                    <Link href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                        Dashboard Admin
+                                    </Link>
                                     <Link href="/admin/orders" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/orders') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
                                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                         Verifikasi Pesanan
@@ -336,6 +368,10 @@ const isCurrentUrl = (path) => {
                         <div v-if="user?.role === 'superadmin'">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Administrasi Utama</div>
                             <div class="space-y-1">
+                                <Link href="/superadmin/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/dashboard') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                    Dashboard Superadmin
+                                </Link>
                                 <Link href="/superadmin/users" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/users') && !isCurrentUrl('/superadmin/users/create') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
                                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                                     Manajemen Role User
@@ -344,13 +380,32 @@ const isCurrentUrl = (path) => {
                                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
                                     Tambah Pengguna
                                 </Link>
+                                <Link href="/superadmin/activity-logs" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/activity-logs') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    Log Aktivitas
+                                </Link>
+                                <Link href="/superadmin/settings" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/superadmin/settings') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                    Pengaturan Usaha
+                                </Link>
+                                <Link href="/admin/reports/penjualan" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/reports/penjualan') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                                    Laporan Penjualan
+                                </Link>
+                                <Link href="/admin/reports/bahan-baku" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/admin/reports/bahan-baku') ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    Rekap Bahan Baku
+                                </Link>
                             </div>
                         </div>
 
                         <!-- Guest -->
                         <div v-if="!user" class="space-y-2">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Menu Utama</div>
-                            <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/') ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-100'">
+                            <Link href="/" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="page.url === '/' ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-100'">
+                                Beranda
+                            </Link>
+                            <Link href="/katalog" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition" :class="isCurrentUrl('/katalog') ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-100'">
                                 Katalog Menu Katering
                             </Link>
                             <Link href="/login" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
@@ -397,7 +452,7 @@ const isCurrentUrl = (path) => {
                 </div>
 
                 <div class="flex items-center gap-x-3 sm:gap-x-4">
-                    <Link href="/" class="inline-flex items-center gap-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition">
+                    <Link href="/katalog" class="inline-flex items-center gap-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition">
                         <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                         <span class="hidden md:inline">Katalog Menu</span>
                     </Link>

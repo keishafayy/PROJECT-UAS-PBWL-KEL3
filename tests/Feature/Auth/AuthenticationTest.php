@@ -17,7 +17,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('katalog.index', absolute: false));
+    $response->assertRedirect(route('pelanggan.dashboard', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {
