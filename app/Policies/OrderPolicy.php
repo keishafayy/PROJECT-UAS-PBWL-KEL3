@@ -15,10 +15,11 @@ class OrderPolicy
     }
 
     public function update(User $user, Order $order): bool
-    {
-        return $user->id === $order->user_id
-            && in_array($order->status, ['menunggu_pembayaran', 'ditolak'], true);
-    }
+{
+    return $user->id === $order->user_id
+        && in_array($order->status, ['menunggu_pembayaran', 'menunggu_verifikasi', 'ditolak'], true)
+        && $order->payment?->status !== 'lunas';
+}
 
     public function cancel(User $user, Order $order): bool
     {

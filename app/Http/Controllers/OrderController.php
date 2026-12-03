@@ -1,5 +1,3 @@
-<?php
-
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Order\StoreOrderRequest;
@@ -44,7 +42,12 @@ class OrderController extends Controller
     public function show(Order $order): Response
     {
         $this->authorize('view', $order);
-        $order->load(['items.menu', 'payment.verifier', 'delivery.staff']);
+
+        $order->load([
+            'items.menu',
+            'payment.verifier',
+            'delivery.staff',
+        ]);
 
         return Inertia::render('Orders/Show', [
             'order' => $order,
@@ -52,8 +55,10 @@ class OrderController extends Controller
         ]);
     }
 
-    public function store(StoreOrderRequest $request, OrderService $orderService)
-    {
+    public function store(
+        StoreOrderRequest $request,
+        OrderService $orderService
+    ) {
         $validated = $request->validated();
 
         try {
@@ -72,19 +77,38 @@ class OrderController extends Controller
                 $order
             );
 
-            return redirect()->route('orders.show', $order)
-                ->with('success', "Pesanan {$order->kode_invoice} dibuat, silakan unggah bukti bayar.");
+            return redirect()
+                ->route('orders.show', $order)
+                ->with(
+                    'success',
+                    "Pesanan {$order->kode_invoice} dibuat, silakan unggah bukti bayar."
+                );
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+            return back()
+                ->withErrors(['error' => $e->getMessage()])
+                ->withInput();
         }
     }
 
-    public function uploadPayment(UploadPaymentRequest $request, Order $order)
-    {
+    public function uploadPayment(
+        UploadPaymentRequest $request,
+        Order $order
+    ) {
         $this->authorize('update', $order);
 
+        if ($order->payment?->status === 'lunas') {
+            return back()->with(
+                'error',
+                'Pembayaran sudah diverifikasi, tidak bisa diganti.'
+            );
+        }
+
         $oldPath = $order->payment?->bukti_bayar;
-        $path = MediaStorage::store($request->file('bukti_bayar'), 'bukti-bayar');
+
+        $path = MediaStorage::store(
+            $request->file('bukti_bayar'),
+            'bukti-bayar'
+        );
 
         $order->payment()->updateOrCreate(
             ['order_id' => $order->id],
@@ -98,7 +122,9 @@ class OrderController extends Controller
 
         MediaStorage::deleteIfManaged($oldPath, ['bukti-bayar/']);
 
-        $order->update(['status' => 'menunggu_verifikasi']);
+        $order->update([
+            'status' => 'menunggu_verifikasi',
+        ]);
 
         ActivityLogger::log(
             $request->user(),
@@ -107,12 +133,19 @@ class OrderController extends Controller
             $order
         );
 
-        return back()->with('success', 'Bukti pembayaran berhasil diunggah dan menunggu verifikasi admin.');
+        return back()->with(
+            'success',
+            'Bukti pembayaran berhasil diperbarui dan menunggu verifikasi admin.'
+        );
     }
 
-    public function cancel(Request $request, Order $order, OrderService $orderService)
-    {
+    public function cancel(
+        Request $request,
+        Order $order,
+        OrderService $orderService
+    ) {
         $this->authorize('cancel', $order);
+
         $orderService->cancelOrder($order);
 
         ActivityLogger::log(
@@ -122,6 +155,9 @@ class OrderController extends Controller
             $order
         );
 
-        return back()->with('success', 'Pesanan berhasil dibatalkan.');
+        return back()->with(
+            'success',
+            'Pesanan berhasil dibatalkan.'
+        );
     }
 }

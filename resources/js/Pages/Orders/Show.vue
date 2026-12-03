@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Link, useForm, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
@@ -33,13 +33,55 @@ const formPayment = useForm({
     bukti_bayar: null,
 });
 
+// --- Fitur ganti bukti transfer ---
+const showReupload = ref(false);
+const previewUrl = ref(null);
+const fileInput = ref(null);
+
+const hasProof = computed(() => !!props.order.payment?.bukti_bayar);
+
+// Boleh upload / ganti selama pembayaran belum lunas dan pesanan belum diproses
+const canUpload = computed(() =>
+    ['menunggu_pembayaran', 'menunggu_verifikasi', 'ditolak'].includes(currentStatus.value)
+    && props.order.payment?.status !== 'lunas'
+);
+
+// Form tampil: belum ada bukti, atau ditolak, atau pelanggan klik tombol (x)
+const showForm = computed(() =>
+    canUpload.value && (!hasProof.value || currentStatus.value === 'ditolak' || showReupload.value)
+);
+
+const onFileChange = (e) => {
+    const file = e.target.files[0] || null;
+    formPayment.bukti_bayar = file;
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+    previewUrl.value = file ? URL.createObjectURL(file) : null;
+};
+
+const resetUploadForm = () => {
+    formPayment.reset();
+    formPayment.clearErrors();
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
+    previewUrl.value = null;
+    if (fileInput.value) fileInput.value.value = '';
+};
+
+const cancelReupload = () => {
+    showReupload.value = false;
+    resetUploadForm();
+};
+
 const uploadBukti = () => {
     formPayment.post(`/orders/${props.order.id}/payment`, {
         preserveScroll: true,
         forceFormData: true,
-        onSuccess: () => formPayment.reset(),
+        onSuccess: () => {
+            showReupload.value = false;
+            resetUploadForm();
+        },
     });
 };
+// --- akhir fitur ganti bukti transfer ---
 
 const cancelOrder = () => {
     if (confirm(`Apakah Anda yakin ingin membatalkan pesanan ${props.order.kode_invoice || '#' + props.order.id}?`)) {
@@ -159,40 +201,73 @@ const getStepNumber = (st) => {
 
                     <div v-if="order.payment.bukti_bayar_url || order.payment.bukti_bayar">
                         <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
-                        <a :href="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
-                            <img :src="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover">
-                        </a>
+
+                        <div class="relative inline-block">
+                            <a :href="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
+                                <img :src="order.payment.bukti_bayar_url || `/storage/${order.payment.bukti_bayar}`" alt="Bukti Transfer" class="h-32 w-auto object-cover">
+                            </a>
+
+                            <!-- Tombol (x) untuk ganti bukti -->
+                            <button
+                                v-if="canUpload && hasProof && !showForm"
+                                type="button"
+                                title="Ganti bukti transfer"
+                                @click="showReupload = true"
+                                class="absolute -top-2 -right-2 w-6 h-6 flex items-center justify-center rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <p v-if="canUpload && hasProof && !showForm" class="text-[11px] text-slate-400 mt-1">
+                            Salah upload? Klik tanda <strong>&times;</strong> untuk mengganti bukti.
+                        </p>
                     </div>
                 </div>
 
                 <!-- Upload Form -->
                 <form
-                    v-if="['menunggu_pembayaran', 'ditolak'].includes(order.status)"
+                    v-if="showForm"
                     @submit.prevent="uploadBukti"
                     class="space-y-3 pt-2"
                 >
                     <div>
                         <label for="bukti_bayar" class="block text-xs font-semibold text-slate-700 mb-1">
-                            {{ order.payment?.bukti_bayar ? 'Unggah Ulang Bukti Pembayaran (JPG/PNG, maks 2 MB)' : 'Unggah Bukti Pembayaran (JPG/PNG, maks 2 MB)' }}
+                            {{ hasProof ? 'Pilih Bukti Pembayaran Baru (JPG/PNG, maks 2 MB)' : 'Unggah Bukti Pembayaran (JPG/PNG, maks 2 MB)' }}
                         </label>
                         <input
                             id="bukti_bayar"
+                            ref="fileInput"
                             type="file"
                             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             required
-                            @input="formPayment.bukti_bayar = $event.target.files[0]"
+                            @change="onFileChange"
                             class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer"
                         >
                         <p v-if="formPayment.errors.bukti_bayar" class="text-xs text-rose-600 mt-1">{{ formPayment.errors.bukti_bayar }}</p>
                     </div>
 
-                    <button
-                        type="submit"
-                        :disabled="formPayment.processing"
-                        class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50"
-                    >
-                        {{ formPayment.processing ? 'Mengunggah...' : 'Unggah Bukti Transfer' }}
-                    </button>
+                    <!-- Preview gambar baru sebelum dikirim -->
+                    <img v-if="previewUrl" :src="previewUrl" alt="Preview" class="h-32 w-auto rounded-lg border border-slate-300">
+
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="submit"
+                            :disabled="formPayment.processing"
+                            class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50"
+                        >
+                            {{ formPayment.processing ? 'Mengunggah...' : (hasProof ? 'Ganti Bukti Transfer' : 'Unggah Bukti Transfer') }}
+                        </button>
+
+                        <button
+                            v-if="hasProof && currentStatus !== 'ditolak'"
+                            type="button"
+                            @click="cancelReupload"
+                            class="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition"
+                        >
+                            Batal
+                        </button>
+                    </div>
                 </form>
             </div>
 

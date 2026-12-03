@@ -112,56 +112,105 @@
             </div>
         </div>
 
-        @if($order->payment)
-            <!-- Bukti Bayar yang Sudah Diunggah -->
-            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-700">Status Pembayaran:</span>
-                    <span class="font-bold uppercase px-2.5 py-0.5 rounded-full {{ $order->payment->status === 'valid' ? 'bg-emerald-100 text-emerald-800' : ($order->payment->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800') }}">
-                        {{ $order->payment->status }}
-                    </span>
-                </div>
+        @php
+            $canReupload = $order->payment
+                && $order->payment->status !== 'valid'
+                && in_array($order->status, ['menunggu_pembayaran', 'menunggu_verifikasi']);
+        @endphp
 
-                @if($order->payment->catatan_admin)
-                    <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                        <strong>Catatan Admin:</strong> {{ $order->payment->catatan_admin }}
-                    </div>
-                @endif
+        <div x-data="{ reupload: false, preview: null }" class="space-y-3">
 
-                <div>
-                    <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
-                    <a href="{{ $order->payment->bukti_bayar_url }}" target="_blank" class="inline-block group relative rounded-lg overflow-hidden border border-slate-300">
-                        <img src="{{ $order->payment->bukti_bayar_url }}" alt="Bukti Transfer" class="h-32 w-auto object-cover group-hover:opacity-90 transition">
-                        <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-[11px] opacity-0 group-hover:opacity-100 transition font-semibold">
-                            Klik untuk memperbesar
+            @if($order->payment)
+                <!-- Bukti Bayar yang Sudah Diunggah -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-700">Status Pembayaran:</span>
+                        <span class="font-bold uppercase px-2.5 py-0.5 rounded-full {{ $order->payment->status === 'valid' ? 'bg-emerald-100 text-emerald-800' : ($order->payment->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800') }}">
+                            {{ str_replace('_', ' ', $order->payment->status) }}
                         </span>
-                    </a>
-                </div>
-            </div>
-        @endif
+                    </div>
 
-        <!-- Form Unggah Bukti Bayar (Jika belum bayar atau pembayaran ditolak) -->
-        @if(!$order->payment || $order->payment->status === 'ditolak' || $order->status === 'menunggu_pembayaran')
-            <form method="POST" action="{{ route('orders.payment', $order) }}" enctype="multipart/form-data" class="space-y-3 pt-2">
-                @csrf
-                <div>
-                    <label for="bukti_bayar" class="block text-xs font-semibold text-slate-700 mb-1">
-                        {{ $order->payment ? 'Unggah Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran (Foto/Struk Transfer)' }}
-                    </label>
-                    <input id="bukti_bayar" 
-                           type="file" 
-                           name="bukti_bayar" 
-                           accept="image/*" 
-                           required 
-                           class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer">
-                    <p class="text-[11px] text-slate-400 mt-1">Format gambar: JPG, JPEG, atau PNG (maksimal 2MB).</p>
-                </div>
+                    @if($order->payment->catatan_admin)
+                        <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                            <strong>Catatan Admin:</strong> {{ $order->payment->catatan_admin }}
+                        </div>
+                    @endif
 
-                <button type="submit" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-culinary-600 hover:from-amber-600 hover:to-culinary-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
-                    Unggah Bukti Transfer
-                </button>
-            </form>
-        @endif
+                    <div>
+                        <span class="text-[11px] text-slate-500 block mb-1">Bukti Transfer:</span>
+
+                        <div class="relative inline-block">
+                            <a href="{{ $order->payment->bukti_bayar_url }}" target="_blank" class="inline-block rounded-lg overflow-hidden border border-slate-300">
+                                <img src="{{ $order->payment->bukti_bayar_url }}" alt="Bukti Transfer" class="h-32 w-auto object-cover">
+                            </a>
+
+                            @if($canReupload)
+                                <!-- Tombol (x) untuk ganti bukti -->
+                                <button type="button"
+                                        x-show="!reupload"
+                                        @click="reupload = true"
+                                        title="Ganti bukti transfer"
+                                        class="absolute -top-2 -right-2 w-6 h-6 flex items-center justify-center rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow">
+                                    &times;
+                                </button>
+                            @endif
+                        </div>
+
+                        @if($canReupload)
+                            <p x-show="!reupload" class="text-[11px] text-slate-400 mt-1">
+                                Salah upload? Klik tanda <strong>&times;</strong> untuk mengganti bukti.
+                            </p>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            <!-- Form Unggah / Ganti Bukti Bayar -->
+            @if(!$order->payment || $canReupload)
+                <form method="POST"
+                      action="{{ route('orders.payment', $order) }}"
+                      enctype="multipart/form-data"
+                      class="space-y-3 pt-2"
+                      @if($order->payment) x-show="reupload" x-cloak @endif>
+                    @csrf
+
+                    <div>
+                        <label for="bukti_bayar" class="block text-xs font-semibold text-slate-700 mb-1">
+                            {{ $order->payment ? 'Pilih Bukti Pembayaran Baru' : 'Unggah Bukti Pembayaran (Foto/Struk Transfer)' }}
+                        </label>
+                        <input id="bukti_bayar"
+                               type="file"
+                               name="bukti_bayar"
+                               accept="image/png,image/jpeg"
+                               required
+                               @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                               class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-1">Format: JPG, JPEG, atau PNG (maksimal 2MB).</p>
+                        @error('bukti_bayar')
+                            <p class="text-[11px] text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Preview gambar baru sebelum dikirim -->
+                    <img x-show="preview" x-cloak :src="preview"
+                         class="h-32 w-auto rounded-lg border border-slate-300" alt="Preview">
+
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-culinary-600 hover:from-amber-600 hover:to-culinary-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                            {{ $order->payment ? 'Ganti Bukti Transfer' : 'Unggah Bukti Transfer' }}
+                        </button>
+
+                        @if($order->payment)
+                            <button type="button"
+                                    @click="reupload = false; preview = null; $root.querySelector('#bukti_bayar').value = ''"
+                                    class="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition">
+                                Batal
+                            </button>
+                        @endif
+                    </div>
+                </form>
+            @endif
+        </div>
     </div>
 
     <!-- Rincian Pesanan & Lokasi Pengantaran -->
