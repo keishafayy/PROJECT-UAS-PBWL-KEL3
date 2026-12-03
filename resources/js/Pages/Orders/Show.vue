@@ -27,6 +27,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     if (pollInterval) clearInterval(pollInterval);
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
 });
 
 const formPayment = useForm({
@@ -37,6 +38,10 @@ const formPayment = useForm({
 const showReupload = ref(false);
 const previewUrl = ref(null);
 const fileInput = ref(null);
+const fileError = ref('');
+
+const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
 
 const hasProof = computed(() => !!props.order.payment?.bukti_bayar);
 
@@ -51,33 +56,67 @@ const showForm = computed(() =>
     canUpload.value && (!hasProof.value || currentStatus.value === 'ditolak' || showReupload.value)
 );
 
-const onFileChange = (e) => {
-    const file = e.target.files[0] || null;
-    formPayment.bukti_bayar = file;
-    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
-    previewUrl.value = file ? URL.createObjectURL(file) : null;
+const fileSizeLabel = computed(() => {
+    const size = formPayment.bukti_bayar?.size;
+    if (!size) return '';
+    return size < 1024 * 1024
+        ? `${(size / 1024).toFixed(0)} KB`
+        : `${(size / 1024 / 1024).toFixed(2)} MB`;
+});
+
+const openPicker = () => {
+    fileInput.value?.click();
 };
 
-const resetUploadForm = () => {
-    formPayment.reset();
-    formPayment.clearErrors();
+const clearPreview = () => {
     if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
     previewUrl.value = null;
-    if (fileInput.value) fileInput.value.value = '';
+};
+
+const onFileChange = (e) => {
+    const file = e.target.files[0] || null;
+    // Kosongkan input supaya file yang sama bisa dipilih ulang setelah dihapus
+    e.target.value = '';
+    if (!file) return;
+
+    fileError.value = '';
+    formPayment.clearErrors();
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        fileError.value = 'File harus berformat JPG atau PNG.';
+        return;
+    }
+    if (file.size > MAX_SIZE) {
+        fileError.value = 'Ukuran file maksimal 2 MB.';
+        return;
+    }
+
+    clearPreview();
+    formPayment.bukti_bayar = file;
+    previewUrl.value = URL.createObjectURL(file);
+};
+
+// Hapus file yang sudah dipilih (tombol x pada kartu preview)
+const removeFile = () => {
+    clearPreview();
+    formPayment.reset();
+    formPayment.clearErrors();
+    fileError.value = '';
 };
 
 const cancelReupload = () => {
     showReupload.value = false;
-    resetUploadForm();
+    removeFile();
 };
 
 const uploadBukti = () => {
+    if (!formPayment.bukti_bayar) return;
     formPayment.post(`/orders/${props.order.id}/payment`, {
         preserveScroll: true,
         forceFormData: true,
         onSuccess: () => {
             showReupload.value = false;
-            resetUploadForm();
+            removeFile();
         },
     });
 };
@@ -232,29 +271,59 @@ const getStepNumber = (st) => {
                     class="space-y-3 pt-2"
                 >
                     <div>
-                        <label for="bukti_bayar" class="block text-xs font-semibold text-slate-700 mb-1">
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">
                             {{ hasProof ? 'Pilih Bukti Pembayaran Baru (JPG/PNG, maks 2 MB)' : 'Unggah Bukti Pembayaran (JPG/PNG, maks 2 MB)' }}
                         </label>
+
+                        <!-- Input asli disembunyikan, dibuka lewat tombol -->
                         <input
-                            id="bukti_bayar"
                             ref="fileInput"
                             type="file"
                             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                            required
+                            class="hidden"
                             @change="onFileChange"
-                            class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-white hover:file:bg-amber-600 cursor-pointer"
                         >
-                        <p v-if="formPayment.errors.bukti_bayar" class="text-xs text-rose-600 mt-1">{{ formPayment.errors.bukti_bayar }}</p>
-                    </div>
 
-                    <!-- Preview gambar baru sebelum dikirim -->
-                    <img v-if="previewUrl" :src="previewUrl" alt="Preview" class="h-32 w-auto rounded-lg border border-slate-300">
+                        <!-- Belum ada file dipilih -->
+                        <button
+                            v-if="!formPayment.bukti_bayar"
+                            type="button"
+                            @click="openPicker"
+                            class="px-4 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-amber-400 hover:bg-amber-50 text-slate-600 text-xs font-semibold transition"
+                        >
+                            + Pilih file
+                        </button>
+
+                        <!-- Sudah ada file: kartu preview dengan tombol (x) -->
+                        <div
+                            v-else
+                            class="flex items-center gap-3 p-2 pr-3 max-w-md rounded-xl border border-slate-200 bg-white"
+                        >
+                            <img :src="previewUrl" alt="Preview bukti baru" class="h-14 w-14 rounded-lg object-cover border border-slate-200">
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-xs font-semibold text-slate-800">{{ formPayment.bukti_bayar.name }}</p>
+                                <p class="text-[11px] text-slate-500">{{ fileSizeLabel }} (belum diunggah)</p>
+                            </div>
+                            <button
+                                type="button"
+                                title="Hapus file"
+                                @click="removeFile"
+                                class="w-7 h-7 flex items-center justify-center rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-600 text-base font-bold transition"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <p v-if="fileError || formPayment.errors.bukti_bayar" class="text-xs text-rose-600 mt-2">
+                            {{ fileError || formPayment.errors.bukti_bayar }}
+                        </p>
+                    </div>
 
                     <div class="flex items-center gap-2">
                         <button
                             type="submit"
-                            :disabled="formPayment.processing"
-                            class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50"
+                            :disabled="!formPayment.bukti_bayar || formPayment.processing"
+                            class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {{ formPayment.processing ? 'Mengunggah...' : (hasProof ? 'Ganti Bukti Transfer' : 'Unggah Bukti Transfer') }}
                         </button>
