@@ -44,7 +44,7 @@ const formatRupiah = (num) => {
                 </div>
                 <div class="relative">
                     <div class="rounded-3xl overflow-hidden shadow-soft">
-                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80" alt="Sajian catering" class="w-full h-[420px] object-cover" />
+                        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80" alt="Sajian catering" class="w-full h-[420px] object-cover" @error="$event.target.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80'" />
                     </div>
                     <span class="absolute -bottom-4 -left-4 bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-2xl shadow-soft border border-stone-200/80">
                         100% Bahan Segar Harian
@@ -99,7 +99,7 @@ const formatRupiah = (num) => {
                         class="bg-white p-4 rounded-2xl border border-stone-200/80 hover:border-primary/40 shadow-sm hover:shadow-md transition flex flex-col gap-2"
                     >
                         <div class="h-24 rounded-xl overflow-hidden bg-cream">
-                            <img v-if="cat.foto_url || cat.foto" :src="cat.foto_url || `/storage/${cat.foto}`" :alt="cat.nama" class="w-full h-full object-cover" />
+                            <img v-if="cat.foto_url || cat.foto" :src="cat.foto_url || (String(cat.foto).startsWith('http') ? cat.foto : `/storage/${cat.foto}`)" :alt="cat.nama" class="w-full h-full object-cover" @error="$event.target.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'" />
                         </div>
                         <p class="text-sm font-bold text-slate-900">{{ cat.nama }}</p>
                         <span class="text-[11px] text-slate-500">{{ cat.menus_count ?? 0 }} menu tersedia</span>
@@ -124,7 +124,7 @@ const formatRupiah = (num) => {
                         class="group bg-white rounded-2xl border border-stone-200/80 hover:border-primary/40 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col"
                     >
                         <div class="relative h-40 bg-cream overflow-hidden">
-                            <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || `/storage/${menu.foto}`" :alt="menu.nama" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                            <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || (String(menu.foto).startsWith('http') ? menu.foto : `/storage/${menu.foto}`)" :alt="menu.nama" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" @error="$event.target.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'" />
                             <span class="absolute top-3 left-3 bg-white/90 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-full">
                                 {{ menu.category?.nama }}
                             </span>

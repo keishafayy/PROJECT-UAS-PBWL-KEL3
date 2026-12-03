@@ -142,7 +142,7 @@ const formatRupiah = (num) => {
                 <div v-for="menu in menus" :key="menu.id"
                      class="group bg-white rounded-2xl border border-slate-200 hover:border-amber-300 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden">
                     <Link :href="`/katalog/${menu.id}`" class="relative h-48 w-full bg-slate-100 overflow-hidden block">
-                        <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || `/storage/${menu.foto}`" :alt="menu.nama" class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                        <img v-if="menu.foto_url || menu.foto" :src="menu.foto_url || (String(menu.foto).startsWith('http') ? menu.foto : `/storage/${menu.foto}`)" :alt="menu.nama" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" @error="$event.target.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'">
                         <div v-else class="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-50 to-orange-100 text-amber-600">
                             <span class="text-xs font-semibold">Rasa Nusantara</span>
                         </div>

@@ -238,7 +238,7 @@ const isCurrentUrl = (path) => {
         <!-- =============================================================== -->
         <!-- DESKTOP STATIC SIDEBAR                                          -->
         <!-- =============================================================== -->
-        <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
+        <aside v-if="user && user.role !== 'pelanggan'" class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
             <div class="flex flex-col h-full">
                 <!-- Brand Header -->
                 <div class="flex h-16 shrink-0 items-center gap-x-3 px-6 border-b border-slate-100 bg-white">
@@ -435,9 +435,9 @@ const isCurrentUrl = (path) => {
         <!-- =============================================================== -->
         <!-- MAIN CONTENT WRAPPER                                            -->
         <!-- =============================================================== -->
-        <div class="lg:pl-72 flex flex-col flex-1 min-w-0">
+        <div :class="user && user.role !== 'pelanggan' ? 'lg:pl-72' : ''" class="flex flex-col flex-1 min-w-0">
             <!-- Header Navbar -->
-            <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white/95 backdrop-blur px-4 sm:px-6 lg:px-8 shadow-sm justify-between">
+            <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-x-4 border-b border-stone-200/60 bg-cream/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 shadow-sm justify-between">
                 <div class="flex items-center gap-x-3">
                     <button type="button" @click="mobileSidebarOpen = true" class="-m-2.5 p-2.5 text-slate-700 hover:text-slate-900 lg:hidden rounded-lg hover:bg-slate-100 transition">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">

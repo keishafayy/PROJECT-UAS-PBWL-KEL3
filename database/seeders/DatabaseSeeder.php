@@ -99,25 +99,19 @@ class DatabaseSeeder extends Seeder
 
         // 8 Kategori Utama
         $categoriesData = [
-            'nasi-box' => ['nama' => 'Nasi Box', 'deskripsi' => 'Paket nasi kotak praktis dan higienis untuk rapat, seminar, dan acara kantor.', 'foto' => 'placeholders/nasi-box.svg'],
-            'tumpeng' => ['nama' => 'Tumpeng', 'deskripsi' => 'Tumpeng tradisional lengkap untuk syukuran, peresmian, dan ulang tahun.', 'foto' => 'placeholders/tumpeng.svg'],
-            'prasmanan' => ['nama' => 'Prasmanan', 'deskripsi' => 'Paket hidangan prasmanan hangat beserta peralatan saji untuk pesta dan resepsi.', 'foto' => 'placeholders/prasmanan.svg'],
-            'snack-box' => ['nama' => 'Snack Box', 'deskripsi' => 'Kotak kudapan manis dan gurih cocok untuk coffee break dan pertemuan.', 'foto' => 'placeholders/snack-box.svg'],
-            'kue-tradisional' => ['nama' => 'Kue Tradisional', 'deskripsi' => 'Aneka jajanan pasar Nusantara autentik berbahan alami.', 'foto' => 'placeholders/kue-tradisional.svg'],
-            'lauk-tambahan' => ['nama' => 'Lauk Tambahan', 'deskripsi' => 'Tambahan lauk pauk pendamping untuk melengkapi hidangan keluarga atau acara.', 'foto' => 'placeholders/lauk-tambahan.svg'],
-            'minuman' => ['nama' => 'Minuman', 'deskripsi' => 'Minuman segar dan tradisional kemasan higienis untuk acara Anda.', 'foto' => 'placeholders/minuman.svg'],
-            'dessert' => ['nama' => 'Dessert', 'deskripsi' => 'Hidangan penutup manis yang menyegarkan sebagai pelengkap sajian.', 'foto' => 'placeholders/dessert.svg'],
+            'nasi-box' => ['nama' => 'Nasi Box', 'deskripsi' => 'Paket nasi kotak praktis dan higienis untuk rapat, seminar, dan acara kantor.', 'foto' => 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80'],
+            'tumpeng' => ['nama' => 'Tumpeng', 'deskripsi' => 'Tumpeng tradisional lengkap untuk syukuran, peresmian, dan ulang tahun.', 'foto' => 'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=80'],
+            'prasmanan' => ['nama' => 'Prasmanan', 'deskripsi' => 'Paket hidangan prasmanan hangat beserta peralatan saji untuk pesta dan resepsi.', 'foto' => 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=800&q=80'],
+            'snack-box' => ['nama' => 'Snack Box', 'deskripsi' => 'Kotak kudapan manis dan gurih cocok untuk coffee break dan pertemuan.', 'foto' => 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80'],
+            'kue-tradisional' => ['nama' => 'Kue Tradisional', 'deskripsi' => 'Aneka jajanan pasar Nusantara autentik berbahan alami.', 'foto' => 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80'],
+            'lauk-tambahan' => ['nama' => 'Lauk Tambahan', 'deskripsi' => 'Tambahan lauk pauk pendamping untuk melengkapi hidangan keluarga atau acara.', 'foto' => 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80'],
+            'minuman' => ['nama' => 'Minuman', 'deskripsi' => 'Minuman segar dan tradisional kemasan higienis untuk acara Anda.', 'foto' => 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80'],
+            'dessert' => ['nama' => 'Dessert', 'deskripsi' => 'Hidangan penutup manis yang menyegarkan sebagai pelengkap sajian.', 'foto' => 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80'],
         ];
 
         $categories = [];
         foreach ($categoriesData as $slug => $catData) {
-            $svg = $this->buildPlaceholderSvg($catData['nama']);
-            MediaStorage::disk()->put($catData['foto'], $svg, [
-                'visibility' => 'public',
-                'ContentType' => 'image/svg+xml',
-            ]);
-
-            $categories[$slug] = Category::create([
+$categories[$slug] = Category::create([
                 'nama' => $catData['nama'],
                 'slug' => $slug,
                 'deskripsi' => $catData['deskripsi'],
