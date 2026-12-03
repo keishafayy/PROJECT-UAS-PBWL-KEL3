@@ -39,6 +39,7 @@ const showReupload = ref(false);
 const previewUrl = ref(null);
 const fileInput = ref(null);
 const fileError = ref('');
+const showPreview = ref(false);
 
 const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
@@ -98,6 +99,7 @@ const onFileChange = (e) => {
 
 // Hapus file yang sudah dipilih (tombol x pada kartu preview)
 const removeFile = () => {
+    showPreview.value = false;
     clearPreview();
     formPayment.reset();
     formPayment.clearErrors();
@@ -299,7 +301,14 @@ const getStepNumber = (st) => {
                             v-else
                             class="flex items-center gap-3 p-2 pr-3 max-w-md rounded-xl border border-slate-200 bg-white"
                         >
-                            <img :src="previewUrl" alt="Preview bukti baru" class="h-14 w-14 rounded-lg object-cover border border-slate-200">
+                            <button
+                                type="button"
+                                title="Klik untuk memperbesar"
+                                @click="showPreview = true"
+                                class="shrink-0 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+                            >
+                                <img :src="previewUrl" alt="Preview bukti baru" class="h-14 w-14 rounded-lg object-cover border border-slate-200 hover:opacity-80 transition">
+                            </button>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-xs font-semibold text-slate-800">{{ formPayment.bukti_bayar.name }}</p>
                                 <p class="text-[11px] text-slate-500">{{ fileSizeLabel }} (belum diunggah)</p>
@@ -312,6 +321,26 @@ const getStepNumber = (st) => {
                             >
                                 &times;
                             </button>
+                        </div>
+
+                        <!-- Preview besar sebelum diunggah -->
+                        <div
+                            v-if="showPreview && previewUrl"
+                            class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                            @click.self="showPreview = false"
+                            @keydown.esc="showPreview = false"
+                        >
+                            <div class="relative max-h-full max-w-3xl">
+                                <img :src="previewUrl" alt="Preview besar bukti baru" class="max-h-[85vh] w-auto rounded-xl bg-white shadow-xl">
+                                <button
+                                    type="button"
+                                    title="Tutup"
+                                    @click="showPreview = false"
+                                    class="absolute -top-3 -right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white text-slate-700 hover:bg-slate-100 text-lg font-bold shadow"
+                                >
+                                    &times;
+                                </button>
+                            </div>
                         </div>
 
                         <p v-if="fileError || formPayment.errors.bukti_bayar" class="text-xs text-rose-600 mt-2">
