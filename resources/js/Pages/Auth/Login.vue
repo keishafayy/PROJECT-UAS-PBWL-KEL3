@@ -28,25 +28,29 @@ const submit = () => {
 
 <template>
     <AppLayout title="Masuk Akun" page-title="Masuk Akun" page-subtitle="Silakan masuk untuk mengakses fitur pemesanan dan manajemen">
-        <div class="max-w-md mx-auto my-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-                <!-- Header -->
-                <div class="text-center mb-6">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-3">
+        <div class="max-w-5xl mx-auto my-6 bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left branding panel -->
+            <div class="hidden lg:flex lg:col-span-5 relative min-h-[520px]">
+                <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=900&q=80" alt="Nasi tumpeng" class="absolute inset-0 w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-900/85 via-stone-900/50 to-transparent"></div>
+                <div class="relative z-10 flex flex-col justify-end p-8 text-white">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </div>
-                    <h2 class="text-xl font-bold text-slate-900">Selamat Datang Kembali</h2>
-                    <p class="text-xs text-slate-500 mt-1">Masuk dengan email dan kata sandi akun Anda</p>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Rasa Nusantara</h2>
+                    <p class="text-sm text-stone-200 mt-2 leading-relaxed">Hidangan segar dan tepat waktu untuk setiap momen istimewa Anda.</p>
                 </div>
+            </div>
 
+            <!-- Right form panel -->
+            <div class="lg:col-span-7 p-8 sm:p-12">
                 <div v-if="status" class="mb-4 text-xs font-semibold text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
                     {{ status }}
                 </div>
 
                 <form @submit.prevent="submit" class="space-y-4">
-                    <!-- Email -->
                     <div>
                         <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
                         <div class="relative">
@@ -55,22 +59,15 @@ const submit = () => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                                 </svg>
                             </div>
-                            <input id="email" 
-                                   v-model="form.email" 
-                                   type="email" 
-                                   required 
-                                   autofocus 
-                                   placeholder="nama@email.com" 
-                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5">
+                            <input id="email" v-model="form.email" type="email" required autofocus placeholder="nama@email.com" class="block w-full rounded-xl border-stone-300 pl-10 text-sm py-2.5 focus:border-primary focus:ring-primary/20 bg-cream focus:bg-white transition" />
                         </div>
                         <p v-if="form.errors.email" class="text-xs text-rose-600 mt-1">{{ form.errors.email }}</p>
                     </div>
 
-                    <!-- Password -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="password" class="block text-xs font-semibold text-slate-700">Kata Sandi</label>
-                            <Link v-if="canResetPassword" href="/forgot-password" class="text-[11px] font-medium text-amber-600 hover:text-amber-700">
+                            <Link v-if="canResetPassword" href="/forgot-password" class="text-[11px] font-medium text-primary hover:text-primary/80">
                                 Lupa kata sandi?
                             </Link>
                         </div>
@@ -80,42 +77,33 @@ const submit = () => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>
                             </div>
-                            <input id="password" 
-                                   v-model="form.password" 
-                                   type="password" 
-                                   required 
-                                   autocomplete="current-password" 
-                                   placeholder="••••••••" 
-                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5">
+                            <input id="password" v-model="form.password" type="password" required autocomplete="current-password" placeholder="••••••••" class="block w-full rounded-xl border-stone-300 pl-10 text-sm py-2.5 focus:border-primary focus:ring-primary/20 bg-cream focus:bg-white transition" />
                         </div>
                         <p v-if="form.errors.password" class="text-xs text-rose-600 mt-1">{{ form.errors.password }}</p>
                     </div>
 
-                    <!-- Remember -->
                     <div class="flex items-center justify-between pt-1">
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input v-model="form.remember" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-4 w-4">
+                            <input v-model="form.remember" type="checkbox" class="rounded border-stone-300 text-primary focus:ring-primary h-4 w-4" />
                             <span class="text-xs text-slate-600">Ingat saya di perangkat ini</span>
                         </label>
                     </div>
 
-                    <!-- Submit -->
                     <div class="pt-2">
-                        <button type="submit" 
-                                :disabled="form.processing"
-                                class="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-amber-500/20 transition disabled:opacity-50">
+                        <button type="submit" :disabled="form.processing" class="w-full py-3 px-4 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl shadow-sm transition disabled:opacity-50">
                             {{ form.processing ? 'Sedang Memproses...' : 'Masuk Sekarang' }}
                         </button>
                     </div>
                 </form>
 
-                <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <div class="mt-6 pt-5 border-t border-stone-100 text-center">
                     <p class="text-xs text-slate-500">
-                        Belum memiliki akun pelanggan? 
-                        <Link href="/register" class="font-bold text-amber-600 hover:text-amber-700">Daftar Akun Baru</Link>
+                        Belum memiliki akun pelanggan?
+                        <Link href="/register" class="font-bold text-primary hover:text-primary/80">Daftar Akun Baru</Link>
                     </p>
                 </div>
             </div>
         </div>
     </AppLayout>
 </template>
+EOF
