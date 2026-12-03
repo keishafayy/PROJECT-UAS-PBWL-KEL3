@@ -31,7 +31,7 @@ const fetchMonthQuotas = async (bulan) => {
     loadingCalendar.value = true;
     calendarError.value = '';
     try {
-        const res = await fetch(`/api/quotas?bulan=${encodeURIComponent(bulan)}`);
+        const res = await fetch(`/data/kuota?bulan=${encodeURIComponent(bulan)}`);
         if (!res.ok) throw new Error('Gagal memuat jadwal kuota.');
         const data = await res.json();
         calendarDays.value = data.days || [];

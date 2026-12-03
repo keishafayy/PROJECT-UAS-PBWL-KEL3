@@ -14,7 +14,7 @@ Route::get('/katalog', [KatalogController::class, 'index'])->name('katalog.index
 Route::get('/katalog/{menu}', [KatalogController::class, 'show'])->name('katalog.show');
 
 // API Kalender Kuota (publik agar bisa dilihat di kalender)
-Route::get('/api/quotas', [QuotaApiController::class, 'index'])->name('api.quotas');
+Route::get('/data/kuota', [QuotaApiController::class, 'index'])->name('api.quotas');
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::get('/api/orders/{order}/status', [QuotaApiController::class, 'orderStatus'])->name('api.orders.status');
+    Route::get('/data/pesanan/{order}/status', [QuotaApiController::class, 'orderStatus'])->name('api.orders.status');
     Route::get('/struk/{order}', [ReceiptController::class, 'show'])->name('struk.show');
 
     // Superadmin

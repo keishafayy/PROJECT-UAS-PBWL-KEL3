@@ -35,7 +35,7 @@ const applyFilter = (categoryId = props.selectedCategoryId) => {
 const fetchQuotas = async () => {
     loadingQuotas.value = true;
     try {
-        const res = await fetch('/api/quotas');
+        const res = await fetch('/data/kuota');
         const data = await res.json();
         quotas.value = data.data || [];
     } catch (e) {

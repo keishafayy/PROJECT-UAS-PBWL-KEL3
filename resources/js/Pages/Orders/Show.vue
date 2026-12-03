@@ -13,7 +13,7 @@ let pollInterval = null;
 
 const checkStatus = async () => {
     try {
-        const res = await fetch(`/api/orders/${props.order.id}/status`);
+        const res = await fetch(`/data/pesanan/${props.order.id}/status`);
         const data = await res.json();
         if (data.status && data.status !== currentStatus.value) {
             currentStatus.value = data.status;

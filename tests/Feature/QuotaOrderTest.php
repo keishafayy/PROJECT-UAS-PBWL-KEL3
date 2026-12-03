@@ -9,7 +9,7 @@ test('endpoint api quotas mengembalikan status per tanggal untuk satu bulan', fu
 
     DailyQuota::create(['tanggal' => $tomorrow, 'kuota' => 5, 'terpakai' => 2]);
 
-    $response = $this->getJson("/api/quotas?bulan={$bulan}");
+    $response = $this->getJson("/data/kuota?bulan={$bulan}");
 
     $response->assertOk()
         ->assertJsonPath('bulan', $bulan);
@@ -114,7 +114,7 @@ test('pelanggan A tidak bisa membuka, mengunggah pembayaran, atau membatalkan pe
 
     $this->actingAs($pelangganA)->get("/orders/{$orderB->id}")->assertStatus(403);
     $this->actingAs($pelangganA)->post("/orders/{$orderB->id}/cancel")->assertStatus(403);
-    $this->actingAs($pelangganA)->getJson("/api/orders/{$orderB->id}/status")->assertStatus(403);
+    $this->actingAs($pelangganA)->getJson("/data/pesanan/{$orderB->id}/status")->assertStatus(403);
 });
 
 test('pesanan melebihi stok menu atau tanggal lewat ditolak', function () {
