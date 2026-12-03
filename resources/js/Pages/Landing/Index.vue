@@ -63,7 +63,7 @@ const formatRupiah = (num) => {
                         <p class="text-xs text-slate-500 leading-relaxed">Cek ketersediaan tanggal pengiriman secara real-time sebelum checkout.</p>
                     </div>
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">3</div>
+                        <div class="w-10 h-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center font-bold">3</div>
                         <h3 class="text-sm font-bold text-slate-900">Pelacakan Transparan</h3>
                         <p class="text-xs text-slate-500 leading-relaxed">Pantau status dari verifikasi bayar, dimasak, siap, diantar hingga selesai.</p>
                     </div>
@@ -141,22 +141,22 @@ const formatRupiah = (num) => {
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">Empat langkah mudah memesan katering terjadwal</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                    <div class="p-4 rounded-2xl bg-cream border border-slate-100 space-y-1.5">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Langkah 1</span>
                         <p class="font-bold text-slate-900 text-sm">Pilih Menu & Tanggal</p>
                         <p class="text-slate-500">Pilih menu di katalog lalu tentukan tanggal pengiriman yang kuotanya masih tersedia.</p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                    <div class="p-4 rounded-2xl bg-cream border border-slate-100 space-y-1.5">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Langkah 2</span>
                         <p class="font-bold text-slate-900 text-sm">Checkout Pesanan</p>
                         <p class="text-slate-500">Isi alamat pengiriman dan catatan, lalu dapatkan kode invoice pesanan Anda.</p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                    <div class="p-4 rounded-2xl bg-cream border border-slate-100 space-y-1.5">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Langkah 3</span>
                         <p class="font-bold text-slate-900 text-sm">Unggah Bukti Bayar</p>
                         <p class="text-slate-500">Lakukan simulasi transfer dan unggah bukti bayar agar diverifikasi admin.</p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+                    <div class="p-4 rounded-2xl bg-cream border border-slate-100 space-y-1.5">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Langkah 4</span>
                         <p class="font-bold text-slate-900 text-sm">Dimasak & Diantar</p>
                         <p class="text-slate-500">Tim dapur menyiapkan pesanan sesuai tanggal kirim dan mencetak struk lunas.</p>

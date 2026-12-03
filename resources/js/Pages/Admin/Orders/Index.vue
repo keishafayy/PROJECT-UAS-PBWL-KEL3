@@ -56,7 +56,7 @@ const orderStatusClass = {
   menunggu_pembayaran: 'bg-amber-100 text-amber-800',
   menunggu_verifikasi: 'bg-amber-100 text-amber-800',
   dikonfirmasi: 'bg-emerald-100 text-emerald-800',
-  dimasak: 'bg-purple-100 text-purple-800',
+  dimasak: 'bg-primary-100 text-primary-800',
   siap: 'bg-cyan-100 text-cyan-800',
   diantar: 'bg-orange-100 text-orange-800',
   selesai: 'bg-emerald-100 text-emerald-800',
@@ -89,16 +89,16 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
     <div class="space-y-6">
       <!-- Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2">
-        <button @click="filterStatus('')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="!selectedStatus ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'">
+        <button @click="filterStatus('')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="!selectedStatus ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-cream'">
           Semua Pesanan
         </button>
-        <button @click="filterStatus('menunggu_verifikasi')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'menunggu_verifikasi' ? 'bg-amber-500 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'">
+        <button @click="filterStatus('menunggu_verifikasi')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'menunggu_verifikasi' ? 'bg-amber-500 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-cream'">
           Antrean Verifikasi ({{ pendingCount ?? 0 }})
         </button>
-        <button @click="filterStatus('dikonfirmasi')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'dikonfirmasi' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'">
+        <button @click="filterStatus('dikonfirmasi')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'dikonfirmasi' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-cream'">
           Dikonfirmasi (Lunas)
         </button>
-        <button @click="filterStatus('ditolak')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'ditolak' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'">
+        <button @click="filterStatus('ditolak')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" :class="selectedStatus === 'ditolak' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-cream'">
           Ditolak
         </button>
       </div>
@@ -107,7 +107,7 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Kode</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Pemesan</th>
@@ -125,7 +125,7 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
                 message="Belum ada pesanan yang sesuai filter ini."
                 :colspan="7"
               />
-              <tr v-for="order in orders.data" :key="order.id" class="hover:bg-slate-50 transition">
+              <tr v-for="order in orders.data" :key="order.id" class="hover:bg-cream transition">
                 <td class="px-6 py-4 font-bold text-slate-800 whitespace-nowrap">{{ order.kode_invoice || `#${order.id}` }}</td>
                 <td class="px-6 py-4">
                   <p class="font-medium text-slate-800">{{ order.user?.nama ?? 'Pelanggan' }}</p>
@@ -187,7 +187,7 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
             </div>
 
             <div class="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
-              <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1">
+              <div class="bg-cream border border-slate-100 rounded-xl p-3 space-y-1">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Alamat Pengiriman</p>
                 <p class="text-sm text-slate-700">{{ selectedOrder.alamat_pengiriman }}</p>
                 <p v-if="selectedOrder.catatan" class="text-xs text-slate-500 pt-1">Catatan: {{ selectedOrder.catatan }}</p>
@@ -205,7 +205,7 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
                       </tr>
                     </tbody>
                     <tfoot>
-                      <tr class="bg-slate-50 border-t border-slate-100">
+                      <tr class="bg-cream border-t border-slate-100">
                         <td colspan="2" class="px-3 py-2.5 text-sm font-bold text-slate-700 text-right">Total</td>
                         <td class="px-3 py-2.5 text-right font-bold text-amber-600">{{ formatRupiah(selectedOrder.total) }}</td>
                       </tr>
@@ -216,10 +216,10 @@ const canAdminCancel = computed(() => selectedOrder.value && !['selesai', 'dibat
 
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Bukti Pembayaran</p>
-                <div v-if="selectedOrder.payment?.bukti_bayar_url || selectedOrder.payment?.bukti_bayar" class="border border-slate-100 rounded-xl p-2 bg-slate-50">
+                <div v-if="selectedOrder.payment?.bukti_bayar_url || selectedOrder.payment?.bukti_bayar" class="border border-slate-100 rounded-xl p-2 bg-cream">
                   <img :src="selectedOrder.payment.bukti_bayar_url || `/storage/${selectedOrder.payment.bukti_bayar}`" alt="Bukti Bayar" class="w-full max-h-72 object-contain rounded-lg" />
                 </div>
-                <p v-else class="text-sm text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-3 py-6 text-center">
+                <p v-else class="text-sm text-slate-400 bg-cream border border-dashed border-slate-200 rounded-xl px-3 py-6 text-center">
                   Pelanggan belum mengunggah bukti pembayaran.
                 </p>
                 <p v-if="selectedOrder.payment?.verifier" class="text-xs text-slate-500 mt-2">

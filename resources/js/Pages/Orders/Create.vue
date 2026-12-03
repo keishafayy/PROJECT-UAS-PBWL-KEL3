@@ -168,12 +168,12 @@ onMounted(() => {
                                     v-model="menuSearch"
                                     type="text"
                                     placeholder="Cari menu..."
-                                    class="rounded-xl border-slate-200 text-xs py-2 px-3 bg-slate-50 focus:border-amber-500 focus:ring-amber-500 sm:w-56"
+                                    class="rounded-xl border-slate-200 text-xs py-2 px-3 bg-cream focus:border-amber-500 focus:ring-amber-500 sm:w-56"
                                 />
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
-                                <div v-for="menu in filteredMenus" :key="menu.id" class="p-3 rounded-xl border border-slate-200 hover:border-amber-300 transition flex items-center justify-between gap-3 bg-slate-50/50 hover:bg-white">
+                                <div v-for="menu in filteredMenus" :key="menu.id" class="p-3 rounded-xl border border-slate-200 hover:border-amber-300 transition flex items-center justify-between gap-3 bg-cream/50 hover:bg-white">
                                     <div class="min-w-0 flex-1">
                                         <p class="text-xs font-bold text-slate-900 truncate">{{ menu.nama }}</p>
                                         <p class="text-[11px] font-semibold text-amber-600 mt-0.5">{{ formatRupiah(menu.harga) }}</p>
@@ -198,9 +198,9 @@ onMounted(() => {
                                     <p class="text-xs text-slate-500">Tanggal penuh atau lewat tidak dapat dipilih.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button" @click="shiftMonth(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">&larr;</button>
+                                    <button type="button" @click="shiftMonth(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-cream">&larr;</button>
                                     <span class="text-xs font-bold text-slate-800 capitalize min-w-[110px] text-center">{{ monthLabel }}</span>
-                                    <button type="button" @click="shiftMonth(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">&rarr;</button>
+                                    <button type="button" @click="shiftMonth(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-cream">&rarr;</button>
                                 </div>
                             </div>
 
@@ -263,7 +263,7 @@ onMounted(() => {
                                     rows="3"
                                     required
                                     placeholder="Nama jalan, nomor gedung/rumah, kantor/lantai, dan nomor HP penerima"
-                                    class="block w-full rounded-xl text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition p-3"
+                                    class="block w-full rounded-xl text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition p-3"
                                     :class="form.errors.alamat_pengiriman ? 'border-rose-400 bg-rose-50' : 'border-slate-200'"
                                 ></textarea>
                                 <p v-if="form.errors.alamat_pengiriman" class="text-xs text-rose-600 mt-1">{{ form.errors.alamat_pengiriman }}</p>
@@ -278,7 +278,7 @@ onMounted(() => {
                                     v-model="form.catatan"
                                     rows="2"
                                     placeholder="Mis. jam pengantaran pukul 11.00 WIB, tidak pedas, dll."
-                                    class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition p-3"
+                                    class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition p-3"
                                 ></textarea>
                                 <p v-if="form.errors.catatan" class="text-xs text-rose-600 mt-1">{{ form.errors.catatan }}</p>
                             </div>
@@ -298,7 +298,7 @@ onMounted(() => {
                                     Keranjang masih kosong.<br>Silakan pilih menu di sebelah kiri.
                                 </div>
 
-                                <div v-for="item in cart" :key="item.id" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                <div v-for="item in cart" :key="item.id" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cream border border-slate-100">
                                     <div class="min-w-0 flex-1">
                                         <p class="text-xs font-bold text-slate-800 truncate">{{ item.nama }}</p>
                                         <p class="text-[11px] text-amber-600 font-semibold">{{ formatRupiah(item.harga * item.jumlah) }}</p>

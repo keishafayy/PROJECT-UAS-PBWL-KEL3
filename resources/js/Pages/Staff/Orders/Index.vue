@@ -21,8 +21,8 @@ const updateStatus = (orderId, newStatus) => {
 };
 
 const nextActionMap = {
-    dikonfirmasi: { status: 'dimasak', label: 'Mulai Masak', btnClass: 'bg-indigo-600 hover:bg-indigo-700' },
-    dimasak: { status: 'siap', label: 'Tandai Siap', btnClass: 'bg-purple-600 hover:bg-purple-700' },
+    dikonfirmasi: { status: 'dimasak', label: 'Mulai Masak', btnClass: 'bg-primary-600 hover:bg-primary-700' },
+    dimasak: { status: 'siap', label: 'Tandai Siap', btnClass: 'bg-primary-600 hover:bg-primary-700' },
     siap: { status: 'diantar', label: 'Mulai Antar', btnClass: 'bg-cyan-600 hover:bg-cyan-700' },
     diantar: { status: 'selesai', label: 'Tandai Selesai', btnClass: 'bg-emerald-600 hover:bg-emerald-700' },
 };
@@ -52,7 +52,7 @@ const deliveryOrders = computed(() =>
                     <input id="tanggal"
                            v-model="selectedTanggal"
                            type="date"
-                           class="rounded-xl border-slate-200 text-xs py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-slate-50">
+                           class="rounded-xl border-slate-200 text-xs py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-cream">
                     <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                         Tampilkan
                     </button>
@@ -61,7 +61,7 @@ const deliveryOrders = computed(() =>
                     </button>
                 </form>
 
-                <div class="flex flex-wrap items-center gap-1.5 border border-slate-200 p-1 rounded-xl bg-slate-50 self-start lg:self-auto">
+                <div class="flex flex-wrap items-center gap-1.5 border border-slate-200 p-1 rounded-xl bg-cream self-start lg:self-auto">
                     <button type="button" @click="viewMode = 'kanban'" :class="viewMode === 'kanban' ? 'bg-white shadow-sm font-bold text-amber-600' : 'text-slate-600 font-medium'" class="px-3 py-1.5 rounded-lg text-xs transition">
                         Papan Kanban
                     </button>
@@ -78,11 +78,11 @@ const deliveryOrders = computed(() =>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Perlu Dimasak</span>
-                    <p class="text-xl font-extrabold text-indigo-600 mt-0.5">{{ counts.dikonfirmasi }}</p>
+                    <p class="text-xl font-extrabold text-primary-600 mt-0.5">{{ counts.dikonfirmasi }}</p>
                 </div>
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sedang Dimasak</span>
-                    <p class="text-xl font-extrabold text-purple-600 mt-0.5">{{ counts.dimasak }}</p>
+                    <p class="text-xl font-extrabold text-primary-600 mt-0.5">{{ counts.dimasak }}</p>
                 </div>
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Siap Dikirim</span>
@@ -103,8 +103,8 @@ const deliveryOrders = computed(() =>
                 <!-- 1. Menunggu Dimasak -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-indigo-900">1. Menunggu Dimasak</span>
-                        <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">{{ counts.dikonfirmasi }}</span>
+                        <span class="text-xs font-bold text-primary-900">1. Menunggu Dimasak</span>
+                        <span class="text-[11px] font-bold bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">{{ counts.dikonfirmasi }}</span>
                     </div>
                     <div class="space-y-3 min-h-[220px]">
                         <div v-for="order in orders.filter(o => o.status === 'dikonfirmasi')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
@@ -116,13 +116,13 @@ const deliveryOrders = computed(() =>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
                                 <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
-                            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                            <div class="p-2.5 rounded-lg bg-cream border border-slate-100 space-y-1">
                                 <div v-for="item in order.items" :key="item.id" class="flex items-center justify-between text-xs text-slate-700">
                                     <span class="font-medium truncate max-w-[140px]">{{ item.menu?.nama || 'Menu' }}</span>
                                     <span class="font-extrabold text-amber-600">&times; {{ item.jumlah }}</span>
                                 </div>
                             </div>
-                            <button @click="updateStatus(order.id, 'dimasak')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700">
+                            <button @click="updateStatus(order.id, 'dimasak')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-primary-600 hover:bg-primary-700">
                                 Mulai Masak &rarr;
                             </button>
                         </div>
@@ -133,8 +133,8 @@ const deliveryOrders = computed(() =>
                 <!-- 2. Proses Masak -->
                 <div class="bg-slate-100/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                        <span class="text-xs font-bold text-purple-900">2. Proses Masak</span>
-                        <span class="text-[11px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">{{ counts.dimasak }}</span>
+                        <span class="text-xs font-bold text-primary-900">2. Proses Masak</span>
+                        <span class="text-[11px] font-bold bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">{{ counts.dimasak }}</span>
                     </div>
                     <div class="space-y-3 min-h-[220px]">
                         <div v-for="order in orders.filter(o => o.status === 'dimasak')" :key="order.id" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
@@ -146,13 +146,13 @@ const deliveryOrders = computed(() =>
                                 <p class="text-xs font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>
                                 <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ order.alamat_pengiriman }}</p>
                             </div>
-                            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                            <div class="p-2.5 rounded-lg bg-cream border border-slate-100 space-y-1">
                                 <div v-for="item in order.items" :key="item.id" class="flex items-center justify-between text-xs text-slate-700">
                                     <span class="font-medium truncate max-w-[140px]">{{ item.menu?.nama || 'Menu' }}</span>
                                     <span class="font-extrabold text-amber-600">&times; {{ item.jumlah }}</span>
                                 </div>
                             </div>
-                            <button @click="updateStatus(order.id, 'siap')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700">
+                            <button @click="updateStatus(order.id, 'siap')" class="w-full py-2 px-3 text-white text-xs font-bold rounded-xl bg-primary-600 hover:bg-primary-700">
                                 Tandai Siap &rarr;
                             </button>
                         </div>
@@ -229,7 +229,7 @@ const deliveryOrders = computed(() =>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase text-[11px]">
+                        <thead class="bg-cream border-b border-slate-100 text-slate-500 uppercase text-[11px]">
                             <tr>
                                 <th class="py-3.5 px-6">#</th>
                                 <th class="py-3.5 px-6">Nama Menu</th>
@@ -242,7 +242,7 @@ const deliveryOrders = computed(() =>
                             <tr v-if="cookingSummary.length === 0">
                                 <td colspan="5" class="py-10 text-center text-xs text-slate-400">Tidak ada jadwal masak untuk tanggal {{ selectedTanggal }}.</td>
                             </tr>
-                            <tr v-for="(row, idx) in cookingSummary" :key="row.menu_id" class="hover:bg-slate-50">
+                            <tr v-for="(row, idx) in cookingSummary" :key="row.menu_id" class="hover:bg-cream">
                                 <td class="py-3.5 px-6 text-slate-500">{{ idx + 1 }}</td>
                                 <td class="py-3.5 px-6 font-bold text-slate-800">{{ row.menu_nama }}</td>
                                 <td class="py-3.5 px-6 text-slate-600">{{ row.category_nama || '-' }}</td>
@@ -263,7 +263,7 @@ const deliveryOrders = computed(() =>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
+                            <tr class="bg-cream text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
                                 <th class="py-3 px-4">Kode</th>
                                 <th class="py-3 px-4">Pemesan & No HP</th>
                                 <th class="py-3 px-4">Alamat Pengiriman</th>
@@ -276,7 +276,7 @@ const deliveryOrders = computed(() =>
                             <tr v-if="deliveryOrders.length === 0">
                                 <td colspan="6" class="py-10 text-center text-slate-400">Belum ada pesanan siap antar untuk tanggal {{ selectedTanggal }}.</td>
                             </tr>
-                            <tr v-for="order in deliveryOrders" :key="order.id" class="hover:bg-slate-50">
+                            <tr v-for="order in deliveryOrders" :key="order.id" class="hover:bg-cream">
                                 <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">{{ order.kode_invoice || `#${order.id}` }}</td>
                                 <td class="py-3.5 px-4">
                                     <p class="font-bold text-slate-800">{{ order.user?.nama || 'Pelanggan' }}</p>

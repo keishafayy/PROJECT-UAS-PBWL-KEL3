@@ -48,7 +48,7 @@ function formatAngka(value) {
               id="tanggal"
               v-model="selectedTanggal"
               type="date"
-              class="rounded-xl border-slate-200 text-sm py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-slate-50"
+              class="rounded-xl border-slate-200 text-sm py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-cream"
             />
           </div>
           <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl shadow-sm transition">
@@ -73,7 +73,7 @@ function formatAngka(value) {
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">#</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Nama Bahan</th>
@@ -88,7 +88,7 @@ function formatAngka(value) {
                 message="Belum ada pesanan terkonfirmasi pada tanggal ini, sehingga kebutuhan bahan baku masih kosong."
                 :colspan="4"
               />
-              <tr v-for="(item, idx) in rekap" :key="item.id" class="hover:bg-slate-50 transition">
+              <tr v-for="(item, idx) in rekap" :key="item.id" class="hover:bg-cream transition">
                 <td class="px-6 py-4 text-slate-500">{{ idx + 1 }}</td>
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">

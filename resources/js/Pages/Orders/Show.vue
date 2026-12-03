@@ -228,7 +228,7 @@ const getStepNumber = (st) => {
                 </div>
 
                 <!-- Existing payment info -->
-                <div v-if="order.payment" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                <div v-if="order.payment" class="p-4 rounded-xl border border-slate-200 bg-cream space-y-3">
                     <div class="flex items-center justify-between text-xs">
                         <span class="font-semibold text-slate-700">Status Pembayaran:</span>
                         <span class="font-bold uppercase px-2.5 py-0.5 rounded-full" :class="paymentBadgeClass(order.payment.status)">
@@ -414,7 +414,7 @@ const getStepNumber = (st) => {
                         <span class="text-[10px] uppercase font-bold text-slate-400 block">Catatan Pesanan:</span>
                         <span class="text-slate-700 mt-0.5 block">{{ order.catatan }}</span>
                     </div>
-                    <div v-if="order.delivery?.staff" class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div v-if="order.delivery?.staff" class="sm:col-span-2 p-3 rounded-xl bg-cream border border-slate-200">
                         <span class="text-[10px] uppercase font-bold text-slate-400 block">Kurir / Petugas Pengantar:</span>
                         <span class="font-bold text-slate-900">{{ order.delivery.staff.nama }}</span>
                         <span class="text-slate-500"> ({{ order.delivery.staff.no_hp || order.delivery.staff.email }})</span>

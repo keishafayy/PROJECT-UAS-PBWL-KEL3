@@ -61,7 +61,7 @@ const submit = () => {
                                    required 
                                    autofocus 
                                    placeholder="nama@email.com" 
-                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5">
+                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5">
                         </div>
                         <p v-if="form.errors.email" class="text-xs text-rose-600 mt-1">{{ form.errors.email }}</p>
                     </div>
@@ -86,7 +86,7 @@ const submit = () => {
                                    required 
                                    autocomplete="current-password" 
                                    placeholder="••••••••" 
-                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5">
+                                   class="block w-full rounded-xl border-slate-200 pl-10 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5">
                         </div>
                         <p v-if="form.errors.password" class="text-xs text-rose-600 mt-1">{{ form.errors.password }}</p>
                     </div>

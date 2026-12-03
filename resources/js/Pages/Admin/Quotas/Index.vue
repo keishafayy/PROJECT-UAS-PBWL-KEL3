@@ -123,11 +123,11 @@ function formatTanggal(value) {
       <!-- Kalender Kuota Admin -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <button type="button" @click="changeMonth(-1)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          <button type="button" @click="changeMonth(-1)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-cream text-xs font-semibold text-slate-700">
             &larr; Bulan Sebelumnya
           </button>
           <h2 class="text-base font-bold text-slate-900 capitalize">{{ monthMeta.label }}</h2>
-          <button type="button" @click="changeMonth(1)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          <button type="button" @click="changeMonth(1)" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-cream text-xs font-semibold text-slate-700">
             Bulan Berikutnya &rarr;
           </button>
         </div>
@@ -141,7 +141,7 @@ function formatTanggal(value) {
             v-for="(cell, idx) in calendarCells"
             :key="idx"
             class="min-h-[76px] sm:min-h-[88px] rounded-xl border p-2 text-left transition"
-            :class="!cell ? 'border-transparent bg-transparent' : (cell.quota ? (cell.quota.sisa > 0 ? 'border-emerald-200 bg-emerald-50/50 hover:border-amber-400 cursor-pointer' : 'border-rose-200 bg-rose-50/50 hover:border-amber-400 cursor-pointer') : 'border-slate-200 bg-slate-50/50 hover:border-amber-400 cursor-pointer')"
+            :class="!cell ? 'border-transparent bg-transparent' : (cell.quota ? (cell.quota.sisa > 0 ? 'border-emerald-200 bg-emerald-50/50 hover:border-amber-400 cursor-pointer' : 'border-rose-200 bg-rose-50/50 hover:border-amber-400 cursor-pointer') : 'border-slate-200 bg-cream/50 hover:border-amber-400 cursor-pointer')"
             @click="cell && openDayModal(cell)"
           >
             <template v-if="cell">
@@ -172,7 +172,7 @@ function formatTanggal(value) {
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">#</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Tanggal</th>
@@ -189,7 +189,7 @@ function formatTanggal(value) {
                 message="Klik tanggal pada kalender di atas untuk menetapkan kuota harian."
                 :colspan="6"
               />
-              <tr v-for="(quota, idx) in quotas.data" :key="quota.id" class="hover:bg-slate-50 transition">
+              <tr v-for="(quota, idx) in quotas.data" :key="quota.id" class="hover:bg-cream transition">
                 <td class="px-6 py-4 text-slate-500">{{ quotas.from + idx }}</td>
                 <td class="px-6 py-4 font-medium text-slate-800">{{ formatTanggal(quota.tanggal) }}</td>
                 <td class="px-6 py-4 text-center font-semibold text-slate-700">{{ quota.kuota }}</td>
@@ -204,7 +204,7 @@ function formatTanggal(value) {
                 </td>
                 <td class="px-6 py-4">
                   <div class="flex items-center justify-center gap-2">
-                    <Link :href="`/admin/quotas/${quota.id}/edit`" class="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition">
+                    <Link :href="`/admin/quotas/${quota.id}/edit`" class="text-xs bg-primary-50 text-primary-600 hover:bg-primary-100 px-3 py-1.5 rounded-lg font-medium transition">
                       Edit
                     </Link>
                     <button @click="confirmDelete(quota)" class="text-xs bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg font-medium transition">
@@ -252,7 +252,7 @@ function formatTanggal(value) {
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" @click="showUpsertModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <button type="button" @click="showUpsertModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-cream">
                 Batal
               </button>
               <button type="submit" :disabled="upsertForm.processing" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold disabled:opacity-50">

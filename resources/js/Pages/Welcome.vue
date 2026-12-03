@@ -10,7 +10,7 @@ defineProps({
 <template>
     <Head title="Selamat Datang" />
 
-    <div class="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-6 text-slate-800">
+    <div class="min-h-screen bg-cream flex flex-col justify-center items-center p-6 text-slate-800">
         <div class="max-w-md w-full bg-white p-8 rounded-3xl border border-slate-200 shadow-sm text-center">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-4">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

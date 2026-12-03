@@ -66,7 +66,7 @@ const deleteUser = () => {
                                    v-model="formProfile.nama" 
                                    type="text" 
                                    required 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formProfile.errors.nama" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.nama }}</p>
                         </div>
 
@@ -76,7 +76,7 @@ const deleteUser = () => {
                                    v-model="formProfile.email" 
                                    type="email" 
                                    required 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formProfile.errors.email" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.email }}</p>
                         </div>
 
@@ -86,7 +86,7 @@ const deleteUser = () => {
                                    v-model="formProfile.no_hp"
                                    type="text"
                                    placeholder="0812..."
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formProfile.errors.no_hp" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.no_hp }}</p>
                         </div>
 
@@ -95,7 +95,7 @@ const deleteUser = () => {
                             <textarea id="alamat"
                                       v-model="formProfile.alamat"
                                       rows="2"
-                                      class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition p-2.5"></textarea>
+                                      class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition p-2.5"></textarea>
                             <p v-if="formProfile.errors.alamat" class="text-xs text-rose-600 mt-1">{{ formProfile.errors.alamat }}</p>
                         </div>
 
@@ -123,7 +123,7 @@ const deleteUser = () => {
                             <input id="current_password" 
                                    v-model="formPassword.current_password" 
                                    type="password" 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formPassword.errors.current_password" class="text-xs text-rose-600 mt-1">{{ formPassword.errors.current_password }}</p>
                         </div>
 
@@ -132,7 +132,7 @@ const deleteUser = () => {
                             <input id="password" 
                                    v-model="formPassword.password" 
                                    type="password" 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formPassword.errors.password" class="text-xs text-rose-600 mt-1">{{ formPassword.errors.password }}</p>
                         </div>
 
@@ -141,7 +141,7 @@ const deleteUser = () => {
                             <input id="password_confirmation" 
                                    v-model="formPassword.password_confirmation" 
                                    type="password" 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2 px-3">
                             <p v-if="formPassword.errors.password_confirmation" class="text-xs text-rose-600 mt-1">{{ formPassword.errors.password_confirmation }}</p>
                         </div>
 
@@ -189,7 +189,7 @@ const deleteUser = () => {
                                         <input v-model="formDelete.password" 
                                                type="password" 
                                                placeholder="Kata sandi akun" 
-                                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-rose-500 focus:ring-rose-500 bg-slate-50 py-2 px-3">
+                                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-rose-500 focus:ring-rose-500 bg-cream py-2 px-3">
                                         <p v-if="formDelete.errors.password" class="text-xs text-rose-600 mt-1">{{ formDelete.errors.password }}</p>
                                     </div>
 

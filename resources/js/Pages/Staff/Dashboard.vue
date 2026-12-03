@@ -15,11 +15,11 @@ defineProps({
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
           <p class="text-[10px] font-bold uppercase text-slate-400">Perlu Dimasak</p>
-          <p class="text-2xl font-extrabold text-indigo-600 mt-1">{{ stats.perluDimasak }}</p>
+          <p class="text-2xl font-extrabold text-primary-600 mt-1">{{ stats.perluDimasak }}</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
           <p class="text-[10px] font-bold uppercase text-slate-400">Dimasak</p>
-          <p class="text-2xl font-extrabold text-purple-600 mt-1">{{ stats.sedangDimasak }}</p>
+          <p class="text-2xl font-extrabold text-primary-600 mt-1">{{ stats.sedangDimasak }}</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
           <p class="text-[10px] font-bold uppercase text-slate-400">Siap</p>

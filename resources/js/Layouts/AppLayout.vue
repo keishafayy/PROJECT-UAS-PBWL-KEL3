@@ -73,8 +73,8 @@ onUnmounted(() => {
 
 const roleBadgeClass = computed(() => {
     switch (user.value?.role) {
-        case 'superadmin': return 'bg-purple-100 text-purple-700 border-purple-200';
-        case 'admin': return 'bg-blue-100 text-blue-700 border-blue-200';
+        case 'superadmin': return 'bg-primary-100 text-primary-700 border-primary-200';
+        case 'admin': return 'bg-primary-100 text-primary-700 border-primary-200';
         case 'staff': return 'bg-amber-100 text-amber-800 border-amber-200';
         default: return 'bg-emerald-100 text-emerald-800 border-emerald-200';
     }
@@ -89,7 +89,7 @@ const isCurrentUrl = (path) => {
 </script>
 
 <template>
-    <div class="h-full antialiased text-slate-800 bg-slate-50 min-h-screen flex flex-col lg:flex-row">
+    <div class="h-full antialiased text-slate-800 bg-cream min-h-screen flex flex-col lg:flex-row">
         <Head :title="title ? `${title} - Katering Rasa Nusantara` : 'Katering Rasa Nusantara'" />
 
         <!-- =============================================================== -->
@@ -124,7 +124,7 @@ const isCurrentUrl = (path) => {
                     <!-- Navigation Items -->
                     <div class="flex-1 overflow-y-auto px-4 py-4 space-y-6">
                         <!-- Navigation content matches desktop sidebar -->
-                        <div v-if="user" class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                        <div v-if="user" class="p-3 rounded-xl bg-cream border border-slate-100 flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
                                 {{ (user.nama || 'U').charAt(0).toUpperCase() }}
                             </div>
@@ -223,7 +223,7 @@ const isCurrentUrl = (path) => {
                     </div>
 
                     <!-- Footer Mobile Drawer -->
-                    <div v-if="user" class="p-4 border-t border-slate-100 bg-slate-50/50 space-y-2">
+                    <div v-if="user" class="p-4 border-t border-slate-100 bg-cream/50 space-y-2">
                         <Link href="/profile" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white border border-transparent hover:border-slate-200">
                             Pengaturan Akun
                         </Link>
@@ -256,7 +256,7 @@ const isCurrentUrl = (path) => {
                 <!-- Navigation List -->
                 <div class="flex-1 overflow-y-auto px-4 py-4 space-y-6">
                     <!-- User Card -->
-                    <div v-if="user" class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                    <div v-if="user" class="p-3 rounded-xl bg-cream border border-slate-100 flex items-center gap-3">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
                             {{ (user.nama || 'U').charAt(0).toUpperCase() }}
                         </div>
@@ -419,7 +419,7 @@ const isCurrentUrl = (path) => {
                 </div>
 
                 <!-- Footer Sidebar -->
-                <div v-if="user" class="p-4 border-t border-slate-100 bg-slate-50/50 space-y-2">
+                <div v-if="user" class="p-4 border-t border-slate-100 bg-cream/50 space-y-2">
                     <Link href="/profile" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 transition">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                         Pengaturan Akun
@@ -452,7 +452,7 @@ const isCurrentUrl = (path) => {
                 </div>
 
                 <div class="flex items-center gap-x-3 sm:gap-x-4">
-                    <Link href="/katalog" class="inline-flex items-center gap-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition">
+                    <Link href="/katalog" class="inline-flex items-center gap-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-cream shadow-sm transition">
                         <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                         <span class="hidden md:inline">Katalog Menu</span>
                     </Link>
@@ -474,7 +474,7 @@ const isCurrentUrl = (path) => {
                                 <p class="text-xs text-slate-500">Masuk sebagai</p>
                                 <p class="text-sm font-semibold text-slate-900 truncate">{{ user.email }}</p>
                             </div>
-                            <Link href="/profile" class="flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                            <Link href="/profile" class="flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-cream transition">
                                 Edit Profil
                             </Link>
                             <Link href="/logout" method="post" as="button" class="w-full flex items-center gap-x-2.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition text-left">

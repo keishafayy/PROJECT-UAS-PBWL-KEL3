@@ -47,7 +47,7 @@ function submit() {
   <AppLayout :title="`Edit Menu: ${menu.nama}`" page-title="Edit Menu" page-subtitle="Perbarui data menu dan resep bahan bakunya">
     <div class="max-w-3xl mx-auto space-y-6">
       <div class="flex items-center gap-4">
-        <Link href="/admin/menus" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition">
+        <Link href="/admin/menus" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-cream transition">
           <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </Link>
         <div>
@@ -168,12 +168,12 @@ function submit() {
             </button>
           </div>
 
-          <div v-if="form.ingredients.length === 0" class="text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-4 py-6 text-center">
+          <div v-if="form.ingredients.length === 0" class="text-xs text-slate-400 bg-cream border border-dashed border-slate-200 rounded-xl px-4 py-6 text-center">
             Belum ada bahan baku. Klik "Tambah Bahan" untuk menambahkan resep.
           </div>
 
           <div class="space-y-3">
-            <div v-for="(row, index) in form.ingredients" :key="index" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center bg-slate-50 border border-slate-100 rounded-xl p-3">
+            <div v-for="(row, index) in form.ingredients" :key="index" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center bg-cream border border-slate-100 rounded-xl p-3">
               <div class="flex-1 w-full">
                 <select
                   v-model="row.ingredient_id"
@@ -213,7 +213,7 @@ function submit() {
           >
             {{ form.processing ? 'Menyimpan...' : 'Perbarui Menu' }}
           </button>
-          <Link href="/admin/menus" class="flex-1 text-center border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 rounded-xl transition">
+          <Link href="/admin/menus" class="flex-1 text-center border border-slate-200 hover:bg-cream text-slate-700 font-semibold py-2.5 rounded-xl transition">
             Batal
           </Link>
         </div>

@@ -54,7 +54,7 @@ const cancelOrder = (orderId) => {
             <div class="space-y-4">
                 <div v-for="order in orders.data" :key="order.id" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:border-amber-300 transition">
                     <!-- Header Card -->
-                    <div class="p-4 sm:px-6 bg-slate-50/75 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="p-4 sm:px-6 bg-cream/75 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div class="flex items-center gap-3">
                             <span class="font-extrabold text-slate-900">{{ order.kode_invoice || `Pesanan #${order.id}` }}</span>
                             <span class="text-slate-400">&bull;</span>

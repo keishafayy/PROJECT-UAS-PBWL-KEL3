@@ -26,7 +26,7 @@ function formatRupiah(val) {
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sedang Diproses</p>
-          <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ stats.sedangDiproses }}</p>
+          <p class="text-2xl font-extrabold text-primary-600 mt-1">{{ stats.sedangDiproses }}</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selesai</p>
@@ -35,7 +35,7 @@ function formatRupiah(val) {
       </div>
 
       <div class="flex flex-wrap gap-3">
-        <Link href="/" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition">
+        <Link href="/" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-cream text-slate-700 text-xs font-bold rounded-xl transition">
           Lihat Katalog Menu
         </Link>
         <Link href="/orders/create" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition">

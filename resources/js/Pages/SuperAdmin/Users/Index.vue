@@ -61,8 +61,8 @@ function toggleActive(user) {
 
 const roleBadge = {
   superadmin: 'bg-red-100 text-red-700',
-  admin: 'bg-purple-100 text-purple-700',
-  staff: 'bg-blue-100 text-blue-700',
+  admin: 'bg-primary-100 text-primary-700',
+  staff: 'bg-primary-100 text-primary-700',
   pelanggan: 'bg-green-100 text-green-700',
 }
 
@@ -116,7 +116,7 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">#</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Nama</th>
@@ -137,7 +137,7 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
               <tr
                 v-for="(user, idx) in users.data"
                 :key="user.id"
-                class="hover:bg-slate-50 transition"
+                class="hover:bg-cream transition"
               >
                 <td class="px-6 py-4 text-slate-500">{{ users.from + idx }}</td>
                 <td class="px-6 py-4">
@@ -179,7 +179,7 @@ const roleOptions = ['superadmin', 'admin', 'staff', 'pelanggan']
                     </button>
                     <Link
                       :href="`/superadmin/users/${user.id}/edit`"
-                      class="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition"
+                      class="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-600 hover:bg-primary-100 px-3 py-1.5 rounded-lg font-medium transition"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                       Edit

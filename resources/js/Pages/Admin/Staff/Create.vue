@@ -19,7 +19,7 @@ function submit() {
   <AppLayout title="Tambah Staff" page-title="Tambah Akun Staff" page-subtitle="Buat akun baru untuk petugas operasional">
     <div class="max-w-2xl mx-auto space-y-6">
       <div class="flex items-center gap-4">
-        <Link href="/admin/staff" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition">
+        <Link href="/admin/staff" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-cream transition">
           <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </Link>
         <div>
@@ -97,7 +97,7 @@ function submit() {
           >
             {{ form.processing ? 'Menyimpan...' : 'Simpan Staff' }}
           </button>
-          <Link href="/admin/staff" class="flex-1 text-center border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 rounded-xl transition">
+          <Link href="/admin/staff" class="flex-1 text-center border border-slate-200 hover:bg-cream text-slate-700 font-semibold py-2.5 rounded-xl transition">
             Batal
           </Link>
         </div>

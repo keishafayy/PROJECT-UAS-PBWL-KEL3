@@ -16,7 +16,7 @@ function submit() {
   <AppLayout title="Tambah Bahan Baku">
     <div class="max-w-lg mx-auto space-y-6">
       <div class="flex items-center gap-4">
-        <Link href="/admin/ingredients" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition">
+        <Link href="/admin/ingredients" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-cream transition">
           <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </Link>
         <div>
@@ -49,7 +49,7 @@ function submit() {
             class="flex-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl transition">
             {{ form.processing ? 'Menyimpan...' : 'Simpan Bahan' }}
           </button>
-          <Link href="/admin/ingredients" class="flex-1 text-center border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 rounded-xl transition">
+          <Link href="/admin/ingredients" class="flex-1 text-center border border-slate-200 hover:bg-cream text-slate-700 font-semibold py-2.5 rounded-xl transition">
             Batal
           </Link>
         </div>

@@ -68,7 +68,7 @@ function formatBulan(value) {
               id="bulan"
               v-model="selectedBulan"
               type="month"
-              class="rounded-xl border-slate-200 text-sm py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-slate-50"
+              class="rounded-xl border-slate-200 text-sm py-2 px-3 focus:border-amber-500 focus:ring-amber-500 bg-cream"
             />
           </div>
           <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl shadow-sm transition">
@@ -149,7 +149,7 @@ function formatBulan(value) {
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Tanggal Kirim</th>
                 <th class="text-center px-6 py-4 font-semibold text-slate-600">Jumlah Pesanan</th>
@@ -163,7 +163,7 @@ function formatBulan(value) {
                 message="Belum ada transaksi penjualan pada periode bulan ini."
                 :colspan="3"
               />
-              <tr v-for="row in penjualanHarian" :key="row.tanggal_kirim" class="hover:bg-slate-50 transition">
+              <tr v-for="row in penjualanHarian" :key="row.tanggal_kirim" class="hover:bg-cream transition">
                 <td class="px-6 py-4 font-medium text-slate-800">{{ formatTanggal(row.tanggal_kirim) }}</td>
                 <td class="px-6 py-4 text-center text-slate-600">{{ row.total_pesanan }}</td>
                 <td class="px-6 py-4 text-right font-semibold text-emerald-600">{{ formatRupiah(row.total_omzet) }}</td>

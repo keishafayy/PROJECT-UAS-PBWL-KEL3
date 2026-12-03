@@ -52,7 +52,7 @@ function destroyCat() {
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">#</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Kategori</th>
@@ -75,7 +75,7 @@ function destroyCat() {
                   </Link>
                 </template>
               </EmptyState>
-              <tr v-for="(cat, idx) in categories.data" :key="cat.id" class="hover:bg-slate-50 transition">
+              <tr v-for="(cat, idx) in categories.data" :key="cat.id" class="hover:bg-cream transition">
                 <td class="px-6 py-4 text-slate-500">{{ categories.from + idx }}</td>
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
@@ -112,7 +112,7 @@ function destroyCat() {
                   <div class="flex items-center justify-center gap-2">
                     <Link
                       :href="`/admin/categories/${cat.id}/edit`"
-                      class="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-medium transition"
+                      class="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-600 hover:bg-primary-100 px-3 py-1.5 rounded-lg font-medium transition"
                     >
                       Edit
                     </Link>

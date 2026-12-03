@@ -47,7 +47,7 @@ const formatRupiah = (num) => {
                         <p class="text-2xl font-extrabold text-amber-600">{{ formatRupiah(menu.harga) }} <span class="text-xs font-medium text-slate-400">/ porsi</span></p>
                         <p class="text-sm text-slate-600 leading-relaxed">{{ menu.deskripsi || 'Hidangan katering Nusantara pilihan dengan bahan baku segar harian.' }}</p>
 
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700 flex items-center justify-between">
+                        <div class="p-3.5 rounded-xl bg-cream border border-slate-100 text-xs text-slate-700 flex items-center justify-between">
                             <span class="font-semibold">Minimal Pemesanan</span>
                             <span class="font-bold text-slate-900">{{ menu.min_porsi ?? 1 }} porsi</span>
                         </div>

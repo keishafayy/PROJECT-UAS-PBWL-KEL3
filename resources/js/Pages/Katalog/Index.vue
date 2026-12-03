@@ -67,7 +67,7 @@ const formatRupiah = (num) => {
                         v-model="searchQuery"
                         type="text"
                         placeholder="Cari nama menu atau deskripsi hidangan..."
-                        class="flex-1 rounded-xl border-slate-200 text-xs sm:text-sm py-2.5 px-4 focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white"
+                        class="flex-1 rounded-xl border-slate-200 text-xs sm:text-sm py-2.5 px-4 focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white"
                     />
                     <button type="submit" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition shrink-0">
                         Cari Menu
@@ -76,7 +76,7 @@ const formatRupiah = (num) => {
                         v-if="searchQuery || selectedCategoryId"
                         type="button"
                         @click="searchQuery = ''; applyFilter(null)"
-                        class="px-3 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-xl transition shrink-0"
+                        class="px-3 py-2.5 border border-slate-200 hover:bg-cream text-slate-600 text-xs font-semibold rounded-xl transition shrink-0"
                     >
                         Reset
                     </button>

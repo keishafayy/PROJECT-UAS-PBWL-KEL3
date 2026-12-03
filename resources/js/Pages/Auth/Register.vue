@@ -42,7 +42,7 @@ const submit = () => {
                                required 
                                autofocus 
                                placeholder="Nama lengkap Anda" 
-                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5 px-3">
                         <p v-if="form.errors.nama" class="text-xs text-rose-600 mt-1">{{ form.errors.nama }}</p>
                     </div>
 
@@ -54,7 +54,7 @@ const submit = () => {
                                type="email" 
                                required 
                                placeholder="nama@email.com" 
-                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5 px-3">
                         <p v-if="form.errors.email" class="text-xs text-rose-600 mt-1">{{ form.errors.email }}</p>
                     </div>
 
@@ -65,7 +65,7 @@ const submit = () => {
                                v-model="form.no_hp"
                                type="text"
                                placeholder="Contoh: 081234567890"
-                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                               class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5 px-3">
                         <p v-if="form.errors.no_hp" class="text-xs text-rose-600 mt-1">{{ form.errors.no_hp }}</p>
                     </div>
 
@@ -77,7 +77,7 @@ const submit = () => {
                                   rows="3" 
                                   required 
                                   placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, dan patokan pengantaran" 
-                                  class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition p-3"></textarea>
+                                  class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition p-3"></textarea>
                         <p v-if="form.errors.alamat" class="text-xs text-rose-600 mt-1">{{ form.errors.alamat }}</p>
                     </div>
 
@@ -91,7 +91,7 @@ const submit = () => {
                                    required 
                                    autocomplete="new-password" 
                                    placeholder="Minimal 8 karakter" 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5 px-3">
                             <p v-if="form.errors.password" class="text-xs text-rose-600 mt-1">{{ form.errors.password }}</p>
                         </div>
 
@@ -102,7 +102,7 @@ const submit = () => {
                                    type="password" 
                                    required 
                                    placeholder="Ulangi kata sandi" 
-                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-slate-50 focus:bg-white transition py-2.5 px-3">
+                                   class="block w-full rounded-xl border-slate-200 text-xs focus:border-amber-500 focus:ring-amber-500 bg-cream focus:bg-white transition py-2.5 px-3">
                         </div>
                     </div>
 

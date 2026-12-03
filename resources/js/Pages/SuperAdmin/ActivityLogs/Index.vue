@@ -61,7 +61,7 @@ function formatDate(val) {
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 border-b border-slate-100">
+            <thead class="bg-cream border-b border-slate-100">
               <tr>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Waktu</th>
                 <th class="text-left px-6 py-4 font-semibold text-slate-600">Pengguna</th>
@@ -77,7 +77,7 @@ function formatDate(val) {
                 message="Belum ada aktivitas yang cocok dengan filter pencarian."
                 :colspan="5"
               />
-              <tr v-for="log in logs.data" :key="log.id" class="hover:bg-slate-50 transition">
+              <tr v-for="log in logs.data" :key="log.id" class="hover:bg-cream transition">
                 <td class="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">{{ formatDate(log.created_at) }}</td>
                 <td class="px-6 py-4">
                   <p class="font-medium text-slate-800">{{ log.user?.nama ?? 'Sistem / Tamu' }}</p>

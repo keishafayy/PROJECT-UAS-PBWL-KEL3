@@ -38,10 +38,10 @@ function formatRupiah(val) {
         <Link href="/admin/orders" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
           Verifikasi Pembayaran
         </Link>
-        <Link href="/admin/menus" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition">
+        <Link href="/admin/menus" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-cream text-slate-700 text-xs font-bold rounded-xl transition">
           Kelola Menu
         </Link>
-        <Link href="/admin/quotas" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition">
+        <Link href="/admin/quotas" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-cream text-slate-700 text-xs font-bold rounded-xl transition">
           Atur Kuota Harian
         </Link>
       </div>
