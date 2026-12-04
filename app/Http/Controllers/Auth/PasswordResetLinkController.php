@@ -3,24 +3,74 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class PasswordResetLinkController extends Controller
 {
     /**
      * Display the password reset link request view.
      */
-    public function create(): View
+    public function create(): Response
     {
-        return view('auth.forgot-password');
+        return Inertia::render('Auth/ForgotPassword', [
+            'step' => session('step', 1),
+            'verifiedEmail' => session('verifiedEmail', ''),
+        ]);
     }
 
     /**
-     * Handle an incoming password reset link request.
+     * Verify that the email exists in the users table (instant reset step 1).
+     *
+     * @throws ValidationException
+     */
+    public function checkEmail(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+        ]);
+
+        return redirect('/forgot-password')
+            ->with(['step' => 2, 'verifiedEmail' => $request->email]);
+    }
+
+    /**
+     * Reset password instantly without sending email (demo flow).
+     *
+     * @throws ValidationException
+     */
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        try {
+            $request->validate([
+                'email' => ['required', 'email', 'exists:users,email'],
+                'password' => ['required', 'confirmed', 'min:8'],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect('/forgot-password')
+                ->withErrors($e->errors())
+                ->withInput()
+                ->with(['step' => 2, 'verifiedEmail' => $request->email]);
+        }
+
+        $user = User::where('email', $request->email)->firstOrFail();
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return redirect('/login')
+            ->with('status', 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.');
+    }
+
+    /**
+     * Handle an incoming password reset link request (legacy email flow).
      *
      * @throws ValidationException
      */
@@ -30,9 +80,6 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
         $status = Password::sendResetLink(
             $request->only('email')
         );

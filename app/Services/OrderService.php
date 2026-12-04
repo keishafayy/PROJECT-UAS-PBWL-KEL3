@@ -148,6 +148,8 @@ class OrderService
     public function cancelOrder(Order $order): Order
     {
         return DB::transaction(function () use ($order) {
+            $order->loadMissing('items');
+
             if (in_array($order->status, ['selesai', 'dibatalkan'], true)) {
                 throw new Exception('Pesanan yang sudah selesai atau dibatalkan tidak dapat dibatalkan lagi.');
             }
@@ -168,6 +170,7 @@ class OrderService
             }
 
             $order->update(['status' => 'dibatalkan']);
+            $order->payment()?->update(['status' => 'dibatalkan']);
             return $order;
         });
     }

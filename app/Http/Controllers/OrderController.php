@@ -43,6 +43,11 @@ class OrderController extends Controller
 
     public function show(Order $order): Response
     {
+        $user = auth()->user();
+        if ($user->id !== $order->user_id && ! in_array($user->role, ['admin', 'staff', 'superadmin'], true) && ! $user->hasAnyRole(['admin', 'staff', 'superadmin'])) {
+            abort(403);
+        }
+
         $this->authorize('view', $order);
 
         $order->load([
